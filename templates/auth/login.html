@@ -1,0 +1,54 @@
+
+{% extends 'layouts/base.html' %}
+
+{% block content %}
+
+<div class="form-card">
+
+    <p class="eyebrow">AKUN LOCATE MIPA</p>
+
+    <h1>Selamat datang kembali</h1>
+
+    <form method="post" action="{{ url_for('login') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label>
+            Email
+            <input
+                type="email"
+                name="email"
+                autocomplete="email"
+                required
+            >
+        </label>
+
+        <label>
+            Kata sandi
+            <input
+                type="password"
+                name="password"
+                autocomplete="current-password"
+                required
+            >
+        </label>
+
+        <p style="text-align:right; margin:8px 0 18px;">
+            <a href="{{ url_for('forgot_password') }}">
+                Lupa kata sandi?
+            </a>
+        </p>
+
+        <button type="submit" class="btn full">
+            Masuk
+        </button>
+
+    </form>
+
+    <p class="muted">
+        Belum punya akun?
+        <a href="{{ url_for('register') }}">Daftar</a>
+    </p>
+
+</div>
+
+{% endblock %}

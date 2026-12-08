@@ -1,0 +1,103 @@
+{# Halaman: errors/csrf.html #}
+
+{% extends 'layouts/base.html' %}
+
+{% block content %}
+
+<style>
+    .lm-csrf-error {
+        max-width: 620px;
+        margin: 60px auto;
+        padding: 40px 25px;
+        background: white;
+        border: 1px solid #e9e4f1;
+        border-radius: 24px;
+        text-align: center;
+        box-shadow: 0 8px 25px rgba(65,54,99,.06);
+    }
+
+    .lm-csrf-icon {
+        font-size: 56px;
+        margin-bottom: 20px;
+    }
+
+    .lm-csrf-error h1 {
+        color: #413663;
+        margin-bottom: 15px;
+    }
+
+    .lm-csrf-error p {
+        color: #625b70;
+        line-height: 1.8;
+    }
+
+    .lm-csrf-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 25px;
+    }
+</style>
+
+<section class="lm-csrf-error">
+
+    <div class="lm-csrf-icon">
+        &#128737;
+    </div>
+
+    <p class="eyebrow">
+        KEAMANAN LOCATE MIPA
+    </p>
+
+    <h1>Permintaan Tidak Dapat Diproses</h1>
+
+    <p>
+        Token keamanan tidak valid atau telah
+        kedaluwarsa.
+    </p>
+
+    <p>
+        Silakan buka kembali halaman yang ingin
+        kamu gunakan, kemudian ulangi tindakanmu.
+    </p>
+
+    <div class="lm-csrf-actions">
+
+        <a href="{{ url_for('index') }}"
+           class="btn">
+            Kembali ke Beranda
+        </a>
+
+        {% if current_user %}
+
+            {% if current_user.role == 'pengelola' %}
+
+                <a href="{{ url_for('admin_dashboard') }}"
+                   class="btn outline">
+                    Dashboard Pengelola
+                </a>
+
+            {% else %}
+
+                <a href="{{ url_for('dashboard') }}"
+                   class="btn outline">
+                    Dashboard
+                </a>
+
+            {% endif %}
+
+        {% else %}
+
+            <a href="{{ url_for('login') }}"
+               class="btn outline">
+                Masuk
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

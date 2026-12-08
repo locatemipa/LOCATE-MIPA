@@ -1,0 +1,84 @@
+/* NAVBAR */
+
+.nav {
+    min-height: 78px;
+    width: 100%;
+    padding: 10px max(calc((100% - 1160px) / 2), 24px);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    background: rgba(255, 255, 255, .88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+
+    border-bottom: 1px solid rgba(117, 96, 181, .10);
+    box-shadow: 0 4px 22px rgba(70, 54, 110, .07);
+
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+/* LOGO */
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-shrink: 0;
+    text-decoration: none;
+}
+
+.brand-icon {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+}
+
+.brand-text strong {
+    color: var(--purple-dark);
+    font-family: 'Fredoka', sans-serif;
+    font-size: 23px;
+    font-weight: 600;
+    letter-spacing: -.5px;
+}
+
+.brand-text small {
+    color: var(--mint-dark);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-top: 5px;
+}
+
+/* MENU NAVBAR */
+
+.links {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.links a {
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .2s ease;
+}
+
+.links a:hover {
+    color: var(--purple);
+}
+

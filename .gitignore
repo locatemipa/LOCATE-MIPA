@@ -1,0 +1,66 @@
+
+# ==========================================
+# LOCATE MIPA - GITIGNORE
+# ==========================================
+
+# Environment dan konfigurasi rahasia
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Virtual environment Python
+venv/
+.venv/
+env/
+ENV/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# Data privat aplikasi
+instance/
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Bukti klaim dan file pengguna
+claim_evidence/
+uploads/
+
+# Backup database
+*.sql
+*.sql.gz
+*.dump
+*.bak
+*.backup
+
+# File log
+*.log
+logs/
+
+# File editor
+.vscode/
+.idea/
+
+# File sistem operasi
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# File sementara
+*.tmp
+*.temp
+
+# Distribusi Python
+build/
+dist/
+*.egg-info/
+
+# Folder backup project
+BACKUP*/
+*_BACKUP*/

@@ -1,0 +1,25 @@
+
+/* =========================================
+   LOCATE MIPA - MAIN STYLE
+   Theme: Pastel Science
+========================================= */
+
+:root {
+    --purple: #7560B5;
+    --purple-dark: #403568;
+    --purple-light: #EDE7FA;
+
+    --mint: #BFE8D9;
+    --mint-dark: #438F7C;
+
+    --pink: #F8DCE5;
+    --cream: #FFF9EF;
+
+    --ink: #37334D;
+    --muted: #77738A;
+    --white: #FFFFFF;
+
+    --shadow: 0 12px 35px rgba(70, 54, 110, 0.09);
+    --radius: 20px;
+}
+

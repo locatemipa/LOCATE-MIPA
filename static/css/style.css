@@ -1,0 +1,14 @@
+/* Urutan impor mempertahankan cascade CSS asli. */
+@import url("base/variables.css");
+@import url("base/global.css");
+@import url("components/navbar.css");
+@import url("components/buttons.css");
+@import url("base/layout.css");
+@import url("pages/home-hero.css");
+@import url("pages/search.css");
+@import url("components/cards.css");
+@import url("components/forms-panels.css");
+@import url("components/mascot.css");
+@import url("components/footer.css");
+@import url("base/responsive.css");
+@import url("pages/home.css");

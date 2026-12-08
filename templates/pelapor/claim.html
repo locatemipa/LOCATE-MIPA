@@ -1,0 +1,28 @@
+{% extends 'layouts/base.html' %}
+{% block content %}
+<div class="form-card">
+    <h1>Ajukan Klaim Barang</h1>
+    <p>Barang: {{ item.nama_barang }}</p>
+    <form method="POST" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="id_match">Hubungkan dengan laporan kehilangan</label>
+        <select id="id_match" name="id_match" required>
+            <option value="" disabled {% if not selected_match %}selected{% endif %}>Pilih laporan terkait</option>
+            {% for m in match_options %}
+            <option value="{{ m.id_match }}" {% if selected_match == m.id_match|string %}selected{% endif %}>
+                #{{ m.id_lost }} - {{ m.nama_barang }} | {{ m.merek or '-' }} | {{ m.warna }} | {{ m.tanggal_hilang }} | {{ m.skor_kecocokan }}%
+            </option>
+            {% endfor %}
+            <option value="none" {% if selected_match == 'none' %}selected{% endif %}>Tanpa laporan kehilangan terkait</option>
+        </select>
+        <small>Pilih laporan yang benar-benar berkaitan dengan barang ini. Skor kecocokan bukan bukti kepemilikan.</small>
+        {% if not match_options %}<p>Belum ada rekomendasi laporan terkait. Kamu tetap dapat mengajukan klaim langsung.</p>{% endif %}
+        <label for="jawaban_ciri">Jelaskan ciri yang dapat membuktikan kepemilikan (minimal 10 karakter)</label>
+        <textarea id="jawaban_ciri" name="jawaban_ciri" minlength="10" required placeholder="Tuliskan ciri khusus barang yang kamu ketahui...">{{ jawaban or '' }}</textarea>
+        <label for="bukti_alternatif">Bukti alternatif (opsional)</label>
+        <input id="bukti_alternatif" type="file" name="bukti_alternatif" accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx">
+        <small>Format: JPG, PNG, WEBP, PDF, DOC, DOCX. Maksimal 5 MB.</small>
+        <button type="submit" class="btn full">Kirim Klaim</button>
+    </form>
+</div>
+{% endblock %}

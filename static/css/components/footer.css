@@ -1,0 +1,24 @@
+/* FOOTER */
+
+.footer {
+    text-align: center;
+    padding: 30px 20px;
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 1px solid rgba(117,96,181,.10);
+    background: rgba(255,255,255,.45);
+}
+
+.footer strong {
+    font: 600 19px 'Fredoka', sans-serif;
+    color: var(--purple-dark);
+}
+
+.footer p {
+    margin: 8px 0;
+}
+
+.footer small {
+    color: var(--mint-dark);
+}
+

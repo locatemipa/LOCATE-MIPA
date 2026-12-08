@@ -1,0 +1,29 @@
+{# Halaman: pengelola/announcements.html #}
+{% extends 'layouts/base.html' %}
+{% block content %}
+<h1>Pengumuman</h1>
+<div class="form-card wide">
+<form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Judul<input name="judul" required>
+</label>
+<label>Isi<textarea name="isi" required></textarea>
+</label>
+<label>Tanggal mulai<input type="date" name="tanggal_mulai" required>
+</label>
+<label>Tanggal selesai<input type="date" name="tanggal_selesai">
+</label>
+<label>Status<select name="status_tayang">
+<option value="draf">Draf</option>
+<option value="tayang">Tayang</option>
+</select>
+</label>
+<button class="btn">Simpan</button>
+</form>
+</div>
+{% for r in rows %}
+<article class="panel"><b>{{r.judul}}</b>
+<p>{{r.status_tayang}} · {{r.tanggal_mulai}}</p>
+</article>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,54 @@
+/* RESET */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: 'Quicksand', sans-serif;
+    background:
+        radial-gradient(circle at 8% 12%, rgba(248,220,229,.65), transparent 25%),
+        radial-gradient(circle at 92% 28%, rgba(191,232,217,.55), transparent 26%),
+        radial-gradient(circle at 50% 95%, rgba(237,231,250,.8), transparent 32%),
+        linear-gradient(135deg, #FFF9EF, #F9F5FF 55%, #F0FAF5);
+    background-attachment: fixed;
+    overflow-x: hidden;
+}
+
+/* DEKORASI BACKGROUND */
+
+body::before {
+    content: "";
+    position: fixed;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: rgba(202, 185, 243, .15);
+    top: 180px;
+    left: -130px;
+    filter: blur(4px);
+    pointer-events: none;
+    z-index: -1;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: rgba(191, 232, 217, .20);
+    right: -150px;
+    bottom: 50px;
+    filter: blur(5px);
+    pointer-events: none;
+    z-index: -1;
+}
+

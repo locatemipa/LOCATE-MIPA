@@ -1,0 +1,602 @@
+
+{% extends 'layouts/base.html' %}
+
+{% block title %}
+Tiket Saya | LOCATE MIPA
+{% endblock %}
+
+{% block content %}
+
+<p class="eyebrow">RUANG PELAPOR</p>
+
+<h1>Tiket Saya</h1>
+
+<p class="muted">
+    Kelola penyerahan dan pengambilan barang
+    secara aman melalui LOCATE MIPA.
+</p>
+
+{% set labels = {
+    'aktif': 'Aktif',
+    'digunakan': 'Selesai',
+    'kedaluwarsa': 'Kedaluwarsa',
+    'terkunci': 'Terkunci',
+    'dibatalkan': 'Dibatalkan'
+} %}
+
+<!-- KOMPONEN INFORMASI PELAYANAN -->
+
+{% macro informasi_pelayanan(t) %}
+
+<div style="
+    background:#f3f8f7;
+    border:1px solid #dcebe7;
+    padding:20px;
+    border-radius:14px;
+    margin:20px 0;
+">
+
+    <h3 style="color:#488e80;">
+        Informasi Pelayanan
+    </h3>
+
+    <p>
+        <strong>Lokasi pelayanan</strong><br>
+        {{ t.nama_tempat or '-' }}<br>
+        {{ t.deskripsi_lokasi or '-' }}
+    </p>
+
+    <p>
+        <strong>Jam operasional</strong><br>
+        {{ t.hari_operasi or '-' }}<br>
+
+        {% if t.jam_buka is not none
+              and t.jam_tutup is not none %}
+
+            {{ t.jam_buka }} – {{ t.jam_tutup }} WITA
+
+        {% else %}
+
+            Jadwal belum tersedia.
+
+        {% endif %}
+    </p>
+
+    <p class="muted">
+        Pastikan kamu datang selama jam operasional.
+        Pelayanan tidak dilakukan di luar jadwal
+        yang telah ditentukan.
+    </p>
+
+</div>
+
+{% endmacro %}
+
+
+<!-- ============================================== -->
+<!-- TIKET PENYERAHAN BARANG                         -->
+<!-- ============================================== -->
+
+<h2>Tiket Penyerahan Barang</h2>
+
+<p class="muted">
+    Tiket untuk menyerahkan barang temuan
+    kepada pengelola LOCATE MIPA.
+</p>
+
+{% for d in deposit_tickets %}
+
+<article class="panel" style="margin-bottom:24px;">
+
+    <p class="eyebrow">{{ d.nomor_tiket }}</p>
+
+    <h2>{{ d.nama_barang }}</h2>
+
+    <p>
+        <strong>Status tiket:</strong>
+        {{ labels.get(d.status_tiket, d.status_tiket) }}
+    </p>
+
+    <p>
+        <strong>Status barang:</strong>
+
+        {% if d.status_laporan == 'menunggu_penyerahan' %}
+
+            Menunggu Penyerahan
+
+        {% elif d.status_laporan == 'tersimpan' %}
+
+            Menunggu Pemilik
+
+        {% elif d.status_laporan == 'dalam_klaim' %}
+
+            Dalam Proses Klaim
+
+        {% elif d.status_laporan == 'dikembalikan' %}
+
+            Barang Dikembalikan
+
+        {% else %}
+
+            {{ d.status_laporan|replace('_', ' ')|title }}
+
+        {% endif %}
+
+    </p>
+
+    <p>
+        <strong>Batas penyerahan:</strong><br>
+
+        {{ d.berlaku_hingga.strftime('%d-%m-%Y %H:%M') }}
+        WITA
+    </p>
+
+    {{ informasi_pelayanan(d) }}
+
+    {% if d.status_tiket == 'aktif'
+          and d.status_laporan == 'menunggu_penyerahan' %}
+
+        <div style="
+            padding:16px;
+            background:#fff4dc;
+            color:#805b19;
+            border-radius:12px;
+            margin:16px 0;
+        ">
+
+            Segera serahkan barang sebelum masa
+            berlaku tiket berakhir.
+
+            Tiket penyerahan berlaku selama 7 hari
+            sejak diterbitkan.
+
+        </div>
+
+        <h3>Langkah Penyerahan Barang</h3>
+
+        <ol style="line-height:1.9; padding-left:24px;">
+
+            <li>
+                Siapkan barang temuan yang telah dilaporkan.
+            </li>
+
+            <li>
+                Pastikan tiket penyerahan masih aktif.
+            </li>
+
+            <li>
+                Datang ke lokasi pelayanan selama
+                jam operasional.
+            </li>
+
+            <li>
+                Tekan tombol Terbitkan OTP dan QR
+                untuk memperoleh kode verifikasi.
+            </li>
+
+            <li>
+                Tunjukkan QR Code atau OTP kepada
+                pengelola.
+            </li>
+
+            <li>
+                Serahkan barang untuk diperiksa
+                oleh pengelola.
+            </li>
+
+            <li>
+                Tunggu konfirmasi penerimaan barang.
+            </li>
+
+        </ol>
+
+        <form
+            method="post"
+            action="{{ url_for(
+                'regenerate_deposit_code',
+                deposit_id=d.id_deposit
+            ) }}"
+        >
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <button type="submit" class="btn full">
+
+                Terbitkan OTP dan QR
+
+            </button>
+
+        </form>
+
+        <p class="muted" style="margin-top:12px;">
+
+            Penerbitan ulang kode akan menggantikan
+            kode sebelumnya. Tunjukkan kode hanya
+            kepada pengelola yang berwenang.
+
+        </p>
+
+    {% elif d.status_tiket == 'digunakan' %}
+
+        <div style="
+            background:#edf8f0;
+            color:#27834c;
+            padding:16px;
+            border-radius:12px;
+        ">
+
+            <strong>Penyerahan berhasil!</strong>
+
+            <p>
+                Barang telah diterima oleh pengelola.
+                Terima kasih telah membantu mengembalikan
+                barang kepada pemiliknya.
+            </p>
+
+        </div>
+
+    {% elif d.status_tiket in ['kedaluwarsa', 'terkunci'] %}
+
+        <p style="color:#b45309;">
+
+            Tiket tidak dapat digunakan.
+            Hubungi pengelola untuk mendapatkan
+            bantuan penyerahan.
+
+        </p>
+
+    {% else %}
+
+        <p class="muted">
+
+            Tiket penyerahan tidak lagi aktif.
+
+        </p>
+
+    {% endif %}
+
+</article>
+
+{% else %}
+
+<div class="panel">
+
+    <h3>Belum ada tiket penyerahan</h3>
+
+    <p class="muted">
+        Tiket diterbitkan setelah kamu membuat
+        laporan penemuan barang.
+    </p>
+
+    <a class="btn outline" href="/lapor/temuan">
+
+        Buat Laporan Penemuan
+
+    </a>
+
+</div>
+
+{% endfor %}
+
+
+<!-- ============================================== -->
+<!-- TIKET PENGAMBILAN BARANG                        -->
+<!-- ============================================== -->
+
+<h2 style="margin-top:40px;">
+
+    Tiket Pengambilan Barang
+
+</h2>
+
+<p class="muted">
+
+    Tiket untuk mengambil barang setelah klaim
+    kepemilikan disetujui oleh pengelola.
+
+</p>
+
+{% for t in tickets %}
+
+<article class="panel" style="margin-bottom:24px;">
+
+    <p class="eyebrow">{{ t.nomor_tiket }}</p>
+
+    <h2>{{ t.nama_barang }}</h2>
+
+    <p>
+        <strong>Status tiket:</strong>
+
+        {{ labels.get(t.status_efektif, t.status_efektif) }}
+    </p>
+
+    <p>
+        <strong>Berlaku hingga:</strong><br>
+
+        {{ t.berlaku_hingga.strftime('%d-%m-%Y %H:%M') }}
+        WITA
+    </p>
+
+    {% if t.status_efektif == 'aktif' %}
+
+        <div style="
+            background:#edf8f0;
+            color:#27834c;
+            padding:16px;
+            border-radius:12px;
+            margin:16px 0;
+        ">
+
+            <strong>Klaim kepemilikan disetujui!</strong>
+
+            <p>
+                Barangmu telah lolos verifikasi
+                kepemilikan dan siap diambil
+                di lokasi pelayanan LOCATE MIPA.
+            </p>
+
+        </div>
+
+        {{ informasi_pelayanan(t) }}
+
+        <!-- QR CODE -->
+
+        <div style="
+            background:#faf8ff;
+            border:1px solid #e7dff3;
+            padding:24px;
+            border-radius:16px;
+            text-align:center;
+            margin:20px 0;
+        ">
+
+            <h3>Kode Verifikasi Pengambilan</h3>
+
+            <p class="muted">
+
+                Tunjukkan salah satu kode berikut
+                kepada pengelola.
+
+            </p>
+
+            {% if t.qr_image %}
+
+                <h3>QR Code Pengambilan</h3>
+
+                <img
+                    src="{{ t.qr_image }}"
+                    alt="QR Code pengambilan barang"
+                    style="
+                        width:220px;
+                        max-width:100%;
+                        height:auto;
+                        background:#ffffff;
+                        padding:10px;
+                        border-radius:12px;
+                        margin:10px auto;
+                        display:block;
+                    "
+                >
+
+                <p class="muted">
+
+                    Pindai QR Code melalui perangkat
+                    pengelola.
+
+                </p>
+
+                <p style="
+                    font-weight:700;
+                    color:#8c7ba9;
+                    margin:24px 0;
+                ">
+
+                    ATAU
+
+                </p>
+
+            {% else %}
+
+                <p class="muted">
+
+                    QR Code belum dapat ditampilkan.
+                    Gunakan OTP untuk verifikasi.
+
+                </p>
+
+            {% endif %}
+
+            <!-- OTP -->
+
+            <h3>Kode OTP Pengambilan</h3>
+
+            <div style="
+                text-align:center;
+                font-size:32px;
+                font-weight:700;
+                letter-spacing:7px;
+                padding:18px;
+                background:#eee9f7;
+                color:#594780;
+                border-radius:12px;
+                margin:12px 0;
+            ">
+
+                {{ t.kode_otp or '------' }}
+
+            </div>
+
+            <p class="muted">
+
+                Gunakan OTP apabila pemindaian
+                QR Code tidak dapat dilakukan.
+
+            </p>
+
+        </div>
+
+        <!-- PANDUAN PENGAMBILAN -->
+
+        <h3>Langkah Pengambilan Barang</h3>
+
+        <ol style="line-height:1.9; padding-left:24px;">
+
+            <li>
+                Pastikan tiket pengambilan masih aktif.
+            </li>
+
+            <li>
+                Periksa lokasi dan jam operasional
+                pelayanan LOCATE MIPA.
+            </li>
+
+            <li>
+                Datang ke lokasi pelayanan.
+            </li>
+
+            <li>
+                Tunjukkan QR Code atau OTP pengambilan
+                kepada pengelola.
+            </li>
+
+            <li>
+                Tunggu pengelola memverifikasi
+                keabsahan tiket.
+            </li>
+
+            <li>
+                Periksa kondisi dan kesesuaian
+                barang yang akan diterima.
+            </li>
+
+            <li>
+                Terima barang setelah pengelola
+                mengonfirmasi proses serah terima.
+            </li>
+
+        </ol>
+
+        <!-- KETENTUAN TIKET -->
+
+        <div style="
+            background:#fff4dc;
+            color:#805b19;
+            padding:18px;
+            border-radius:12px;
+            margin-top:20px;
+        ">
+
+            <strong>Ketentuan Pengambilan</strong>
+
+            <ul style="line-height:1.8; padding-left:20px;">
+
+                <li>
+                    Tiket berlaku selama 72 jam
+                    sejak klaim disetujui.
+                </li>
+
+                <li>
+                    Tiket hanya dapat digunakan satu kali.
+                </li>
+
+                <li>
+                    QR Code dan OTP bersifat rahasia.
+                </li>
+
+                <li>
+                    Jangan membagikan kode kepada
+                    orang lain.
+                </li>
+
+                <li>
+                    Jika tiket kedaluwarsa atau terkunci,
+                    hubungi pengelola untuk mendapatkan
+                    bantuan.
+                </li>
+
+            </ul>
+
+        </div>
+
+    {% elif t.status_efektif == 'digunakan' %}
+
+        <div style="
+            background:#edf8f0;
+            color:#27834c;
+            padding:18px;
+            border-radius:12px;
+        ">
+
+            <h3>Pengambilan Barang Berhasil!</h3>
+
+            <p>
+
+                Barang telah berhasil dikembalikan.
+                Proses serah terima telah selesai.
+
+            </p>
+
+            {% if t.waktu_serah %}
+
+                <p>
+
+                    <strong>Waktu pengambilan:</strong><br>
+
+                    {{ t.waktu_serah.strftime('%d-%m-%Y %H:%M') }}
+                    WITA
+
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    {% else %}
+
+        <div style="
+            background:#fff4dc;
+            color:#805b19;
+            padding:18px;
+            border-radius:12px;
+        ">
+
+            <strong>Tiket tidak lagi aktif.</strong>
+
+            <p>
+
+                Hubungi pengelola apabila membutuhkan
+                bantuan pengambilan barang.
+
+            </p>
+
+        </div>
+
+        {{ informasi_pelayanan(t) }}
+
+    {% endif %}
+
+</article>
+
+{% else %}
+
+<div class="panel">
+
+    <h3>Belum ada tiket pengambilan</h3>
+
+    <p class="muted">
+
+        Tiket akan diterbitkan setelah pengelola
+        menyetujui klaim kepemilikan barang.
+
+    </p>
+
+    <a class="btn outline" href="/cari">
+
+        Cari Barang
+
+    </a>
+
+</div>
+
+{% endfor %}
+
+{% endblock %}

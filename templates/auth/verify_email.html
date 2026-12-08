@@ -1,0 +1,134 @@
+
+{# Halaman: auth/verify_email.html #}
+{% extends 'layouts/base.html' %}
+
+{% block content %}
+
+<div class="form-card">
+
+    <p class="eyebrow">KEAMANAN AKUN LOCATE MIPA</p>
+
+    <h1>Verifikasi Email</h1>
+
+    <p class="muted">
+        Masukkan 6 digit kode OTP yang telah dikirim ke:
+    </p>
+
+    <p style="text-align: center; overflow-wrap: anywhere;">
+        <strong>{{ email }}</strong>
+    </p>
+
+    <form method="post" action="{{ url_for('verify_email') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label>
+            Kode verifikasi
+
+            <input
+                type="text"
+                name="otp"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                pattern="[0-9]{6}"
+                minlength="6"
+                maxlength="6"
+                placeholder="000000"
+                required
+                autofocus
+                style="
+                    text-align: center;
+                    font-size: 26px;
+                    letter-spacing: 10px;
+                    font-weight: bold;
+                "
+            >
+
+        </label>
+
+        <p class="muted" style="font-size: 13px;">
+            Kode OTP berlaku selama 5 menit.
+            Jangan bagikan kode kepada siapa pun.
+        </p>
+
+        <button type="submit" class="btn full">
+            Verifikasi Email
+        </button>
+
+    </form>
+
+    <hr style="margin: 24px 0; opacity: 0.2;">
+
+    <p class="muted" style="text-align: center;">
+        Belum menerima kode OTP?
+        Periksa kotak masuk atau folder spam email Anda.
+    </p>
+
+    <form method="post" action="{{ url_for('resend_otp') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <button
+            type="submit"
+            class="btn full"
+            id="resend-button"
+        >
+            Kirim Ulang OTP
+        </button>
+
+    </form>
+
+    <p
+        id="countdown"
+        class="muted"
+        style="text-align: center; font-size: 13px;"
+    ></p>
+
+    <p class="muted" style="text-align: center;">
+        <a href="{{ url_for('login') }}">
+            Kembali ke halaman login
+        </a>
+    </p>
+
+</div>
+
+<script>
+    const resendButton = document.getElementById('resend-button');
+    const countdown = document.getElementById('countdown');
+
+    const storageKey = 'locate_mipa_otp_resend';
+
+    resendButton.form.addEventListener('submit', function () {
+        sessionStorage.setItem(
+            storageKey,
+            String(Date.now() + 60000)
+        );
+    });
+
+    function updateCountdown() {
+        const deadline = Number(
+            sessionStorage.getItem(storageKey) || 0
+        );
+
+        const remaining = Math.max(
+            0,
+            Math.ceil((deadline - Date.now()) / 1000)
+        );
+
+        if (remaining > 0) {
+            resendButton.disabled = true;
+            resendButton.style.opacity = '0.6';
+
+            countdown.textContent =
+                'Kirim ulang tersedia dalam ' +
+                remaining + ' detik.';
+        } else {
+            resendButton.disabled = false;
+            resendButton.style.opacity = '1';
+            countdown.textContent = '';
+        }
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+</script>
+
+{% endblock %}

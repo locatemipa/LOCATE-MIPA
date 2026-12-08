@@ -1,0 +1,469 @@
+
+{% extends 'layouts/base.html' %}
+
+{% block title %}
+Pengembalian Barang | LOCATE MIPA
+{% endblock %}
+
+{% block content %}
+
+<section class="admin-page">
+
+    <p class="eyebrow">AREA PENGELOLA</p>
+
+    <h1>Pengembalian Barang</h1>
+
+    <p class="muted">
+        Kelola pengambilan barang oleh pemilik
+        yang telah lolos verifikasi kepemilikan.
+    </p>
+
+    <div class="actions">
+
+        <a class="btn outline"
+           href="{{ url_for('admin_dashboard') }}">
+            Kembali ke Dashboard
+        </a>
+
+        <a class="btn outline"
+           href="{{ url_for('admin_deposits') }}">
+            Penerimaan Barang
+        </a>
+
+    </div>
+
+    <!-- STATISTIK PENGEMBALIAN -->
+
+    <div class="stats">
+
+        <div>
+            <b>{{ stats.get('aktif', 0) }}</b>
+            <span>Tiket Aktif</span>
+        </div>
+
+        <div>
+            <b>{{ stats.get('digunakan', 0) }}</b>
+            <span>Berhasil Dikembalikan</span>
+        </div>
+
+        <div>
+            <b>{{ stats.get('kedaluwarsa', 0) }}</b>
+            <span>Tiket Kedaluwarsa</span>
+        </div>
+
+        <div>
+            <b>{{ stats.get('terkunci', 0) }}</b>
+            <span>Tiket Terkunci</span>
+        </div>
+
+    </div>
+
+    <!-- PANDUAN PENGELOLA -->
+
+    <article class="panel">
+
+        <h2>Prosedur Pengembalian Barang</h2>
+
+        <ol style="line-height:1.9; padding-left:24px;">
+
+            <li>
+                Pastikan identitas penerima sesuai
+                dengan data pengaju klaim.
+            </li>
+
+            <li>
+                Cari barang berdasarkan informasi
+                lokasi penyimpanan.
+            </li>
+
+            <li>
+                Periksa kondisi dan kesesuaian barang
+                bersama pemilik.
+            </li>
+
+            <li>
+                Minta QR Code atau OTP pengambilan
+                dari pemilik.
+            </li>
+
+            <li>
+                Masukkan kode verifikasi pada
+                formulir pengambilan.
+            </li>
+
+            <li>
+                Pastikan proses serah terima
+                dikonfirmasi dengan benar.
+            </li>
+
+        </ol>
+
+        <p class="muted">
+            Jangan menyelesaikan transaksi apabila
+            identitas penerima atau barang belum sesuai.
+        </p>
+
+    </article>
+
+    {% set labels = {
+        'aktif': 'Aktif',
+        'digunakan': 'Selesai',
+        'kedaluwarsa': 'Kedaluwarsa',
+        'terkunci': 'Terkunci',
+        'dibatalkan': 'Dibatalkan'
+    } %}
+
+    <h2 style="margin-top:35px;">
+        Daftar Tiket Pengambilan
+    </h2>
+
+    {% for h in handovers %}
+
+    <article class="panel"
+             style="margin-bottom:24px;">
+
+        <p class="eyebrow">
+            {{ h.nomor_tiket }}
+        </p>
+
+        <h2>{{ h.nama_barang }}</h2>
+
+        <p>
+            <strong>Status tiket:</strong>
+            {{ labels.get(h.status_tiket, h.status_tiket) }}
+        </p>
+
+        <p>
+            <strong>Berlaku hingga:</strong><br>
+
+            {{ h.berlaku_hingga.strftime('%d-%m-%Y %H:%M') }}
+            WITA
+        </p>
+
+        <hr>
+
+        <!-- INFORMASI BARANG -->
+
+        <h3>Informasi Barang</h3>
+
+        {% if h.foto %}
+
+            <img
+                src="{{ url_for('static', filename=h.foto) }}"
+                alt="Foto barang temuan"
+                style="
+                    width:220px;
+                    max-width:100%;
+                    height:180px;
+                    object-fit:contain;
+                    background:#f7f5fb;
+                    border-radius:12px;
+                    margin:12px 0;
+                "
+            >
+
+        {% endif %}
+
+        <p>
+            <strong>Nama barang:</strong>
+            {{ h.nama_barang }}
+        </p>
+
+        <p>
+            <strong>Merek:</strong>
+            {{ h.merek or '-' }}
+        </p>
+
+        <p>
+            <strong>Warna:</strong>
+            {{ h.warna or '-' }}
+        </p>
+
+        <p>
+            <strong>Status barang:</strong>
+            {{ h.status_laporan|replace('_', ' ')|title }}
+        </p>
+
+        <div style="
+            background:#f3f8f7;
+            color:#39796d;
+            padding:16px;
+            border-radius:12px;
+            margin:16px 0;
+        ">
+
+            <strong>Lokasi Penyimpanan Barang</strong>
+
+            <h3>
+                {{ h.lokasi_simpan or 'Belum tercatat' }}
+            </h3>
+
+            <p>
+                {{ h.nama_tempat }}<br>
+                {{ h.deskripsi_lokasi }}
+            </p>
+
+        </div>
+
+        <hr>
+
+        <!-- INFORMASI PEMILIK -->
+
+        <h3>Identitas Pemilik Barang</h3>
+
+        <p>
+            <strong>Nama lengkap:</strong>
+            {{ h.nama_pemilik }}
+        </p>
+
+        <p>
+            <strong>Email:</strong>
+            {{ h.email_pemilik }}
+        </p>
+
+        <p>
+            <strong>Program studi:</strong>
+            {{ h.prodi_pemilik or '-' }}
+        </p>
+
+        <p>
+            <strong>Hasil verifikasi kepemilikan:</strong>
+
+            {{ (h.hasil_verifikasi or '-')|replace('_', ' ')|title }}
+        </p>
+
+        <div class="actions">
+
+            <a class="btn outline"
+               href="{{ url_for(
+                   'admin_claim_detail',
+                   cid=h.id_claim
+               ) }}">
+
+                Lihat Detail Verifikasi Klaim
+
+            </a>
+
+        </div>
+
+        <hr>
+
+        <!-- FORMULIR VERIFIKASI -->
+
+        {% if h.status_tiket == 'aktif'
+              and h.status_klaim == 'disetujui'
+              and h.hasil_verifikasi == 'lolos'
+              and h.status_laporan == 'dalam_klaim' %}
+
+            <h3>Verifikasi Pengambilan Barang</h3>
+
+            <p class="muted">
+
+                Gunakan salah satu metode verifikasi
+                yang ditunjukkan oleh pemilik barang.
+
+            </p>
+
+            <p>
+
+                <strong>Jumlah kesalahan kode:</strong>
+                {{ h.jumlah_salah }} dari 5 percobaan
+
+            </p>
+
+            <form
+                method="post"
+                action="{{ url_for('admin_verify_handover') }}"
+                autocomplete="off"
+            >
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <input
+                    type="hidden"
+                    name="nomor_tiket"
+                    value="{{ h.nomor_tiket }}"
+                >
+
+                <label for="metode-{{ h.id_handover }}">
+                    Metode verifikasi
+                </label>
+
+                <select
+                    id="metode-{{ h.id_handover }}"
+                    name="metode"
+                    required
+                >
+
+                    <option value="otp">
+                        OTP Pengambilan
+                    </option>
+
+                    <option value="qr">
+                        Token QR Code
+                    </option>
+
+                </select>
+
+                <label for="kode-{{ h.id_handover }}">
+                    Kode verifikasi
+                </label>
+
+                <input
+                    id="kode-{{ h.id_handover }}"
+                    type="password"
+                    name="kode"
+                    placeholder="Masukkan OTP atau token QR"
+                    maxlength="128"
+                    autocomplete="off"
+                    required
+                >
+
+                <p class="muted">
+                    OTP terdiri atas enam digit.
+                    Pemindaian QR melalui kamera
+                    akan tersedia pada tahap berikutnya.
+                </p>
+
+                <label for="catatan-{{ h.id_handover }}">
+                    Catatan serah terima
+                </label>
+
+                <textarea
+                    id="catatan-{{ h.id_handover }}"
+                    name="catatan_serah"
+                    rows="4"
+                    maxlength="255"
+                    placeholder="Catat kondisi barang dan informasi serah terima jika diperlukan."
+                ></textarea>
+
+                <div style="
+                    background:#fff4dc;
+                    color:#805b19;
+                    padding:16px;
+                    border-radius:12px;
+                    margin:16px 0;
+                ">
+
+                    <label style="
+                        display:flex;
+                        align-items:flex-start;
+                        gap:12px;
+                    ">
+
+                        <input
+                            type="checkbox"
+                            name="konfirmasi_fisik"
+                            value="1"
+                            style="width:auto;"
+                            required
+                        >
+
+                        <span>
+
+                            Saya telah memeriksa identitas
+                            penerima, kesesuaian barang,
+                            dan mengonfirmasi serah terima.
+
+                        </span>
+
+                    </label>
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="btn full"
+                >
+
+                    Konfirmasi Pengembalian Barang
+
+                </button>
+
+            </form>
+
+        {% elif h.status_tiket == 'digunakan' %}
+
+            <div style="
+                background:#edf8f0;
+                color:#27834c;
+                padding:18px;
+                border-radius:12px;
+            ">
+
+                <h3>Pengembalian Berhasil</h3>
+
+                <p>
+                    Barang telah dikembalikan
+                    kepada pemilik.
+                </p>
+
+                {% if h.waktu_serah %}
+
+                    <p>
+
+                        <strong>Waktu pengembalian:</strong><br>
+
+                        {{ h.waktu_serah.strftime('%d-%m-%Y %H:%M') }}
+                        WITA
+
+                    </p>
+
+                {% endif %}
+
+                <p>
+                    Tiket tidak dapat digunakan kembali.
+                </p>
+
+            </div>
+
+        {% else %}
+
+            <div style="
+                background:#fff4dc;
+                color:#805b19;
+                padding:18px;
+                border-radius:12px;
+            ">
+
+                <h3>Pengambilan Tidak Dapat Diproses</h3>
+
+                <p>
+
+                    Status tiket:
+                    {{ labels.get(h.status_tiket, h.status_tiket) }}
+
+                </p>
+
+                <p>
+                    Periksa kembali status tiket,
+                    klaim, dan barang sebelum
+                    melakukan tindakan lanjutan.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </article>
+
+    {% else %}
+
+        <article class="panel">
+
+            <h3>Belum Ada Tiket Pengambilan</h3>
+
+            <p class="muted">
+
+                Tiket pengambilan akan muncul
+                setelah pengelola menyetujui
+                klaim kepemilikan barang.
+
+            </p>
+
+        </article>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}

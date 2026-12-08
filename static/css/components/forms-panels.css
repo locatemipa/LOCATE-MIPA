@@ -1,0 +1,102 @@
+/* FORM */
+
+.form-card {
+    max-width: 480px;
+    margin: 35px auto;
+    padding: 34px;
+    background: rgba(255,255,255,.93);
+    border: 1px solid rgba(117,96,181,.12);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+}
+
+.form-card.wide {
+    max-width: 720px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin: 14px 0;
+    color: var(--purple-dark);
+}
+
+input, select, textarea {
+    display: block;
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #E0DAEB;
+    border-radius: 11px;
+    margin-top: 7px;
+    font: inherit;
+    background: white;
+    color: var(--ink);
+    outline: none;
+    transition: .2s ease;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(117,96,181,.10);
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* PANEL */
+
+.panel {
+    margin: 14px 0;
+    padding: 25px;
+    background: rgba(255,255,255,.92);
+    border: 1px solid rgba(117,96,181,.12);
+    border-radius: 20px;
+    box-shadow: 0 7px 22px rgba(70,54,110,.05);
+}
+
+.panel pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+}
+
+/* NOTIFIKASI */
+
+.alert {
+    padding: 13px 17px;
+    border-radius: 12px;
+    margin: 12px 0;
+    background: #E4F5EC;
+    color: #397C65;
+    border: 1px solid #CDEADB;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.alert.danger {
+    background: #FBE8EC;
+    color: #A0445A;
+    border-color: #F3CDD7;
+}
+
+.alert.info {
+    background: #EDE7FA;
+    color: #65529B;
+    border-color: #DAD0F0;
+}
+
+/* FORM SEJAJAR */
+
+.inlineform {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.inlineform input {
+    max-width: 260px;
+}
+

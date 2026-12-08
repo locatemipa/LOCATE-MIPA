@@ -1,0 +1,16 @@
+/* PENCARIAN */
+
+.searchbar {
+    display: flex;
+    gap: 10px;
+    margin: 26px 0;
+}
+
+.searchbar input {
+    flex: 1;
+    margin: 0;
+    border-radius: 30px;
+    padding: 15px 20px;
+    background: rgba(255,255,255,.9);
+}
+

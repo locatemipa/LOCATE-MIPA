@@ -1,0 +1,71 @@
+/* MASKOT MIPO */
+
+.mipo-widget {
+    position: fixed;
+    right: 24px;
+    bottom: 18px;
+    z-index: 150;
+    width: 112px;
+    cursor: pointer;
+    pointer-events: none;
+    animation: mipoFloat 3s ease-in-out infinite;
+}
+
+.mipo-character {
+    pointer-events: auto;
+    width: 100%;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 8px 12px rgba(70,54,110,.18));
+    transition: transform .25s ease;
+}
+
+.mipo-widget:hover .mipo-character {
+    transform: scale(1.08) rotate(4deg);
+}
+
+.mipo-tooltip {
+    position: absolute;
+    pointer-events: none;
+    right: 90px;
+    bottom: 85px;
+    width: 190px;
+    padding: 13px 15px;
+    border-radius: 15px 15px 4px 15px;
+    background: white;
+    color: var(--purple-dark);
+    box-shadow: var(--shadow);
+    font-size: 12px;
+    line-height: 1.6;
+    font-weight: 700;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: .25s ease;
+}
+
+@keyframes mipoFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-9px);
+    }
+}
+
+
+/* Dukungan sentuhan dan keyboard. */
+.mipo-widget.is-open .mipo-tooltip { opacity: 1; visibility: visible; transform: translateY(0); }
+.mipo-widget.is-open .mipo-character { transform: scale(1.08) rotate(4deg); }
+@media (prefers-reduced-motion: reduce) { .mipo-widget { animation: none; } }
+
+/* Pada layar sempit, Mipo berada dalam alur halaman agar tidak menutupi formulir. */
+@media (max-width: 900px) {
+    .mipo-widget {
+        position: relative;
+        margin: 20px 24px 12px auto;
+        right: auto;
+        bottom: auto;
+    }
+}

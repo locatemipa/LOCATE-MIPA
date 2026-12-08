@@ -1,0 +1,315 @@
+
+{# Halaman: public/search.html #}
+
+{% extends 'layouts/base.html' %}
+
+{% block content %}
+
+<style>
+    .lm-search-form {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+        gap: 14px;
+        align-items: center;
+        margin: 28px 0;
+    }
+
+    .lm-search-form input,
+    .lm-search-form select {
+        width: 100%;
+        min-width: 0;
+        height: 54px;
+        padding: 12px 18px;
+        box-sizing: border-box;
+        border: 1px solid #ded9e9;
+        border-radius: 14px;
+        background: white;
+        font: inherit;
+    }
+
+    .lm-search-form button {
+        height: 54px;
+    }
+
+    .lm-search-grid {
+        display: grid;
+        grid-template-columns: repeat(
+            auto-fill, minmax(260px, 1fr)
+        );
+        gap: 24px;
+        margin-top: 25px;
+        align-items: start;
+    }
+
+    .lm-search-card {
+        display: flex;
+        flex-direction: column;
+        background: white;
+        border-radius: 22px;
+        overflow: hidden;
+        border: 1px solid #e9e5f0;
+        box-shadow: 0 8px 24px rgba(65, 54, 99, .06);
+        transition: transform .2s;
+    }
+
+    .lm-search-card:hover {
+        transform: translateY(-4px);
+    }
+
+    .lm-search-photo {
+        height: 210px;
+        background: #efecf8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .lm-search-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .lm-photo-placeholder {
+        font-size: 48px;
+    }
+
+    .lm-search-body {
+        padding: 22px;
+    }
+
+    .lm-search-body h3 {
+        margin: 14px 0 8px;
+        color: #413663;
+    }
+
+    .lm-search-body p {
+        margin: 7px 0;
+        overflow-wrap: anywhere;
+    }
+
+    .lm-search-status {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .lm-status-pending {
+        background: #fff1d8;
+        color: #946000;
+    }
+
+    .lm-status-ready {
+        background: #e2f5e9;
+        color: #28764d;
+    }
+
+    .lm-status-claim {
+        background: #eee8fa;
+        color: #7054a7;
+    }
+
+    .lm-search-note {
+        background: #f7f5fb;
+        padding: 12px;
+        border-radius: 12px;
+        font-size: 13px;
+        margin: 16px 0;
+        line-height: 1.6;
+    }
+
+    .lm-detail-button {
+        display: block;
+        text-align: center;
+        margin-top: 18px;
+    }
+
+    @media (max-width: 700px) {
+
+        .lm-search-form {
+            grid-template-columns: 1fr;
+        }
+
+        .lm-search-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .lm-search-photo {
+            height: 230px;
+        }
+    }
+</style>
+
+<p class="eyebrow">LOCATE MIPA</p>
+
+<h1>Cari Barang Temuan</h1>
+
+<p>
+    Temukan barang berdasarkan nama, merek,
+    warna, kategori, atau lokasi penemuan.
+</p>
+
+<form class="lm-search-form"
+      method="get"
+      autocomplete="off">
+
+<input
+    type="search"
+    name="q"
+    value="{{ q }}"
+    placeholder="Cari nama, merek, atau warna barang..."
+    aria-label="Cari barang"
+    autocomplete="off"
+    autocorrect="off"
+    autocapitalize="off"
+    spellcheck="false">
+
+    <select name="kategori" aria-label="Kategori barang">
+
+        <option value="">Semua kategori</option>
+
+        {% for c in categories %}
+
+        <option
+            value="{{ c.id_category }}"
+            {% if selected|string == c.id_category|string %}
+                selected
+            {% endif %}
+        >
+            {{ c.nama_kategori }}
+        </option>
+
+        {% endfor %}
+
+    </select>
+
+    <button class="btn" type="submit">
+        Cari Barang
+    </button>
+
+</form>
+
+<p>{{ items|length }} barang ditemukan</p>
+
+<div class="lm-search-grid">
+
+    {% for x in items %}
+
+    <article class="lm-search-card">
+
+        <div class="lm-search-photo">
+
+            {% if x.foto %}
+
+            <img
+                src="{{ url_for('static', filename=x.foto) }}"
+                alt="{{ x.nama_barang }}"
+                loading="lazy"
+                onerror="this.hidden=true; this.nextElementSibling.hidden=false;"
+            >
+
+            <span class="lm-photo-placeholder" hidden>
+                📦
+            </span>
+
+            {% else %}
+
+            <span class="lm-photo-placeholder">
+                📦
+            </span>
+
+            {% endif %}
+
+        </div>
+
+        <div class="lm-search-body">
+
+            {% if x.status_laporan == 'menunggu_penyerahan' %}
+
+            <span class="lm-search-status lm-status-pending">
+                Menunggu Penyerahan
+            </span>
+
+            {% elif x.status_laporan == 'tersimpan' %}
+
+            <span class="lm-search-status lm-status-ready">
+                Menunggu Pemilik
+            </span>
+
+            {% elif x.status_laporan == 'dalam_klaim' %}
+
+            <span class="lm-search-status lm-status-claim">
+                Dalam Proses Klaim
+            </span>
+
+            {% endif %}
+
+            <h3>
+                {{ x.nama_barang }}
+                {% if x.merek %}
+                    {{ x.merek }}
+                {% endif %}
+            </h3>
+
+            <p>
+                {{ x.warna }} · {{ x.nama_kategori }}
+            </p>
+
+            <p>
+                📍 {{ x.nama_lokasi or 'Tidak diketahui' }}
+            </p>
+
+            <p>
+                📅 {{ x.tanggal_temuan }}
+            </p>
+
+            {% if x.status_laporan == 'menunggu_penyerahan' %}
+
+            <div class="lm-search-note">
+                Barang belum diterima pengelola.
+                Pengajuan klaim belum tersedia.
+            </div>
+
+            {% elif x.status_laporan == 'tersimpan' %}
+
+            <div class="lm-search-note">
+                Barang telah diterima pengelola
+                dan dapat diajukan klaim.
+            </div>
+
+            {% elif x.status_laporan == 'dalam_klaim' %}
+
+            <div class="lm-search-note">
+                Barang sedang dalam proses klaim.
+            </div>
+
+            {% endif %}
+
+            <a
+                class="btn lm-detail-button"
+                href="{{ url_for('item_detail', item_id=x.id) }}"
+            >
+                Lihat Detail Barang
+            </a>
+
+        </div>
+
+    </article>
+
+    {% else %}
+
+    <div class="panel">
+        <h3>Barang tidak ditemukan</h3>
+        <p>
+            Coba gunakan kata kunci atau kategori lainnya.
+        </p>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

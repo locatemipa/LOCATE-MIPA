@@ -1,0 +1,2 @@
+{# Halaman: components/generic_table.html #}
+{% extends 'layouts/base.html' %}{% block content %}<h1>{{title}}</h1>{% for row in rows %}<article class="panel"><pre>{{row}}</pre></article>{% else %}<p>Belum ada data.</p>{% endfor %}{% endblock %}

@@ -1,0 +1,120 @@
+/* RESPONSIVE TABLET */
+
+@media (max-width: 900px) {
+    .nav {
+        padding: 12px 20px;
+    }
+
+    .links {
+        gap: 12px;
+    }
+
+    .hero {
+        padding: 38px;
+    }
+
+    .orb {
+        width: 190px;
+        height: 190px;
+        font-size: 110px;
+    }
+}
+
+/* RESPONSIVE HP */
+
+@media (max-width: 760px) {
+    .nav {
+        min-height: 70px;
+        padding: 10px 15px;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .brand-icon {
+        width: 39px;
+        height: 39px;
+    }
+
+    .brand-text strong {
+        font-size: 20px;
+    }
+
+    .links {
+        width: 100%;
+        justify-content: flex-start;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 5px;
+    }
+
+    .links a {
+        white-space: nowrap;
+        font-size: 12px;
+    }
+
+    .wrap {
+        margin: 24px auto;
+        padding: 0 16px;
+    }
+
+    .hero {
+        padding: 30px 23px;
+        grid-template-columns: 1fr;
+    }
+
+    .hero-art {
+        display: none;
+    }
+
+    .hero h1 {
+        font-size: 39px;
+    }
+
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .searchbar {
+        flex-direction: column;
+    }
+
+    .mipo-widget {
+        width: 82px;
+        right: 10px;
+        bottom: 10px;
+    }
+
+    .mipo-tooltip {
+        right: 68px;
+        bottom: 65px;
+    }
+}
+
+@media (max-width: 480px) {
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .stats {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .form-card {
+        padding: 23px;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    .mipo-widget {
+        width: 70px;
+    }
+}
+
+

@@ -1,0 +1,483 @@
+
+{# Halaman: pelapor/report_found.html #}
+
+{% extends 'layouts/base.html' %}
+
+{% block content %}
+
+<div class="form-card wide">
+
+    <p class="eyebrow">LOCATE MIPA</p>
+    <h1>Form Laporan {{ kind|capitalize }}</h1>
+
+    <form method="post" enctype="multipart/form-data" id="report-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label>
+            Nama Barang
+            <input
+                type="text"
+                name="nama_barang"
+                maxlength="100"
+                placeholder="Masukkan nama barang"
+                required
+            >
+        </label>
+
+        <label>
+            Merek (Opsional)
+            <input
+                type="text"
+                name="merek"
+                placeholder="Masukkan merek barang"
+            >
+        </label>
+
+        <label>
+            Warna
+            <input
+                type="text"
+                name="warna"
+                placeholder="Masukkan warna barang"
+                required
+            >
+        </label>
+
+        <label>
+            Kategori Barang
+            <select name="id_category" required>
+                {% for c in categories %}
+                    <option value="{{ c.id_category }}">
+                        {{ c.nama_kategori }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>
+            Lokasi
+            <input
+                type="text"
+                name="lokasi_text"
+                placeholder="Contoh: Gedung Fakultas MIPA, lantai 2"
+                maxlength="255"
+                required
+            >
+        </label>
+
+        <label>
+            Deskripsi Barang
+            <textarea
+                name="deskripsi"
+                placeholder="Jelaskan kondisi dan ciri umum barang"
+                required
+            ></textarea>
+        </label>
+
+        {% if kind == 'kehilangan' %}
+
+            <label>
+                Tanggal Kehilangan
+                <input
+                    type="date"
+                    name="tanggal_hilang"
+                    required
+                >
+            </label>
+
+            <label>
+                Ciri Khusus (Rahasia)
+                <textarea
+                    name="ciri_khusus"
+                    minlength="10"
+                    placeholder="Masukkan ciri khusus untuk verifikasi klaim"
+                    required
+                ></textarea>
+            </label>
+
+        {% else %}
+
+            <label>
+                Tanggal Penemuan
+                <input
+                    type="date"
+                    name="tanggal_temuan"
+                    required
+                >
+            </label>
+
+            <label>
+                Ciri Privat (Rahasia)
+                <textarea
+                    name="ciri_privat"
+                    minlength="10"
+                    placeholder="Masukkan ciri khusus untuk verifikasi klaim"
+                    required
+                ></textarea>
+            </label>
+
+            <label>
+                Nama Penemu Jika Berbeda
+                <input
+                    type="text"
+                    name="nama_penemu"
+                    placeholder="Masukkan nama penemu"
+                >
+            </label>
+
+        {% endif %}
+
+
+        <!-- FITUR FOTO BARANG -->
+
+        <div class="photo-upload">
+
+            <label>
+                Foto Barang
+                {% if kind == 'kehilangan' %}
+                    (Opsional)
+                {% else %}
+                    (Wajib)
+                {% endif %}
+            </label>
+
+            <div class="photo-preview-box">
+
+                <div id="photo-placeholder">
+                    <span style="font-size: 36px;">📷</span>
+                    <p>Belum ada foto barang</p>
+                </div>
+
+                <img
+                    id="photo-preview"
+                    alt="Pratinjau foto barang"
+                    hidden
+                >
+
+            </div>
+
+            <!-- Input file utama yang dikirim ke server -->
+
+            <input
+                type="file"
+                name="foto"
+                id="photo-file"
+                accept="image/png,image/jpeg,image/webp"
+                hidden
+            >
+
+            <!-- Input khusus kamera -->
+
+            <input
+                type="file"
+                id="photo-camera"
+                accept="image/*"
+                capture="environment"
+                hidden
+            >
+
+            <!-- Dua pilihan utama -->
+
+            <div class="photo-actions">
+
+                <button
+                    type="button"
+                    class="btn photo-btn"
+                    id="choose-file"
+                >
+                    📁 Pilih File
+                </button>
+
+                <button
+                    type="button"
+                    class="btn photo-btn"
+                    id="take-photo"
+                >
+                    📷 Ambil Foto
+                </button>
+
+            </div>
+
+            <p
+                id="photo-name"
+                class="muted"
+                style="text-align: center;"
+            ></p>
+
+            <button
+                type="button"
+                id="remove-photo"
+                class="remove-photo"
+                hidden
+            >
+                Hapus Foto
+            </button>
+
+            <p class="muted photo-info">
+                Format foto: PNG, JPG, JPEG, atau WEBP.
+            </p>
+
+            <p
+                id="photo-error"
+                style="color: #dc2626; font-size: 13px;"
+                role="alert"
+            ></p>
+
+        </div>
+
+
+        <button type="submit" class="btn full">
+            Kirim Laporan
+        </button>
+
+    </form>
+
+</div>
+
+
+<style>
+
+    .photo-upload {
+        margin: 18px 0 24px;
+    }
+
+    .photo-preview-box {
+        min-height: 180px;
+        border: 2px dashed #b8c5d0;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        overflow: hidden;
+        padding: 16px;
+        margin-bottom: 14px;
+    }
+
+    #photo-placeholder {
+        color: #64748b;
+    }
+
+    #photo-preview {
+        max-width: 100%;
+        max-height: 300px;
+        object-fit: contain;
+        border-radius: 10px;
+    }
+
+    .photo-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .photo-btn {
+        width: 100%;
+        cursor: pointer;
+        padding: 12px 8px;
+    }
+
+    .photo-info {
+        text-align: center;
+        font-size: 12px;
+        margin-top: 10px;
+    }
+
+    .remove-photo {
+        display: block;
+        margin: 10px auto;
+        background: transparent;
+        border: none;
+        color: #dc2626;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .photo-upload [hidden] {
+        display: none !important;
+    }
+
+</style>
+
+
+<script>
+
+    const photoFile = document.getElementById('photo-file');
+    const photoCamera = document.getElementById('photo-camera');
+
+    const chooseFile = document.getElementById('choose-file');
+    const takePhoto = document.getElementById('take-photo');
+
+    const preview = document.getElementById('photo-preview');
+    const placeholder = document.getElementById('photo-placeholder');
+
+    const photoName = document.getElementById('photo-name');
+    const removePhoto = document.getElementById('remove-photo');
+    const photoError = document.getElementById('photo-error');
+
+    const reportForm = document.getElementById('report-form');
+
+    const photoRequired = {{ 'false' if kind == 'kehilangan' else 'true' }};
+
+    const allowedTypes = [
+        'image/png',
+        'image/jpeg',
+        'image/webp'
+    ];
+
+    let previewURL = null;
+
+
+    // Membuka galeri atau penyimpanan perangkat.
+
+    chooseFile.addEventListener('click', function () {
+        photoFile.click();
+    });
+
+
+    // Membuka kamera perangkat.
+
+    takePhoto.addEventListener('click', function () {
+        photoCamera.click();
+    });
+
+
+    // Membersihkan foto sebelumnya.
+
+    function clearPhoto() {
+
+        if (previewURL) {
+            URL.revokeObjectURL(previewURL);
+            previewURL = null;
+        }
+
+        photoFile.value = '';
+        photoCamera.value = '';
+
+        preview.removeAttribute('src');
+        preview.hidden = true;
+
+        placeholder.hidden = false;
+        removePhoto.hidden = true;
+
+        photoName.textContent = '';
+        photoError.textContent = '';
+    }
+
+
+    // Menampilkan pratinjau foto.
+
+    function showPhoto(file) {
+
+        if (!file) {
+            return;
+        }
+
+        const validExtension =
+            /\.(png|jpe?g|webp)$/i.test(file.name);
+
+        if (
+            !validExtension ||
+            (file.type && !allowedTypes.includes(file.type))
+        ) {
+
+            clearPhoto();
+
+            photoError.textContent =
+                'Format foto harus PNG, JPG, JPEG, atau WEBP.';
+
+            return;
+        }
+
+        photoError.textContent = '';
+
+        if (previewURL) {
+            URL.revokeObjectURL(previewURL);
+        }
+
+        previewURL = URL.createObjectURL(file);
+
+        preview.src = previewURL;
+        preview.hidden = false;
+
+        placeholder.hidden = true;
+        removePhoto.hidden = false;
+
+        photoName.textContent = file.name;
+    }
+
+
+    // Foto yang dipilih dari galeri.
+
+    photoFile.addEventListener('change', function () {
+
+        if (photoFile.files.length > 0) {
+            photoCamera.value = '';
+            showPhoto(photoFile.files[0]);
+        }
+
+    });
+
+
+    // Foto yang diambil melalui kamera.
+
+    photoCamera.addEventListener('change', function () {
+
+        if (photoCamera.files.length === 0) {
+            return;
+        }
+
+        const file = photoCamera.files[0];
+
+        try {
+
+            const transfer = new DataTransfer();
+
+            transfer.items.add(file);
+
+            photoFile.files = transfer.files;
+
+            showPhoto(file);
+
+        } catch (error) {
+
+            clearPhoto();
+
+            photoError.textContent =
+                'Browser tidak mendukung pemindahan foto kamera. Silakan gunakan Pilih File.';
+
+        }
+
+    });
+
+
+    // Menghapus foto.
+
+    removePhoto.addEventListener('click', clearPhoto);
+
+
+    // Validasi sebelum laporan dikirim.
+
+    reportForm.addEventListener('submit', function (event) {
+
+        if (photoRequired && photoFile.files.length === 0) {
+
+            event.preventDefault();
+
+            photoError.textContent =
+                'Foto barang wajib disertakan pada laporan penemuan.';
+
+            chooseFile.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+
+            chooseFile.focus();
+
+        }
+
+    });
+
+</script>
+
+{% endblock %}

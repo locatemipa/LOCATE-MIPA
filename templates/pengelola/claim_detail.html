@@ -1,0 +1,650 @@
+
+{% extends 'layouts/base.html' %}
+
+{% block title %}
+Verifikasi Klaim | LOCATE MIPA
+{% endblock %}
+
+{% block content %}
+
+<section class="admin-page admin-claim-detail">
+
+    <p class="eyebrow">AREA PENGELOLA / VERIFIKASI KLAIM</p>
+
+    <h1>Detail Pengajuan Klaim #{{ claim.id_claim }}</h1>
+
+    <p>
+        Periksa kesesuaian laporan dan bukti kepemilikan
+        sebelum mengambil keputusan.
+    </p>
+
+    <div class="actions">
+        <a class="btn outline"
+           href="{{ url_for('admin_dashboard') }}">
+            Kembali ke Dashboard
+        </a>
+    </div>
+
+    <!-- IDENTITAS PENGAJU -->
+
+    <article class="panel">
+
+        <h2>Identitas Pengaju Klaim</h2>
+
+        <p><strong>Nama:</strong> {{ claim.nama_pengaju }}</p>
+
+        <p><strong>Email:</strong> {{ claim.email_pengaju }}</p>
+
+        <p><strong>Program studi:</strong>
+            {{ claim.prodi_pengaju or '-' }}
+        </p>
+
+        <p><strong>Waktu pengajuan:</strong>
+            {{ claim.created_at }}
+        </p>
+
+        <p><strong>Status klaim:</strong>
+            {{ claim.status_klaim | replace('_', ' ') | title }}
+        </p>
+
+    </article>
+
+    <!-- HASIL MATCHING -->
+
+    <article class="panel">
+
+        <h2>Hasil Kecocokan Laporan</h2>
+
+        {% if match %}
+
+            <div style="font-size:36px;
+                        font-weight:700;
+                        color:#765bb6;">
+
+                {{ match.skor_kecocokan }}%
+
+            </div>
+
+            <progress
+                value="{{ match.skor_kecocokan }}"
+                max="100"
+                style="width:100%; height:18px;">
+            </progress>
+
+            <p>
+                <strong>Label kecocokan:</strong>
+                {{ match.label_kecocokan }}
+            </p>
+
+            {% if match_source == 'referensi' %}
+                <p>
+                    Hasil matching ini merupakan referensi
+                    untuk pengajuan klaim lama.
+                </p>
+            {% endif %}
+
+        {% else %}
+
+            <p>
+                Tidak ada hubungan matching yang valid dan tersimpan pada klaim ini.
+            </p>
+
+        {% endif %}
+
+        <p class="alert warning">
+            Skor matching merupakan rekomendasi kecocokan
+            laporan, bukan bukti kepemilikan barang.
+        </p>
+
+    </article>
+
+    <!-- PERBANDINGAN LAPORAN -->
+
+    <h2>Perbandingan Laporan Barang</h2>
+
+    <div style="display:grid;
+                grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));
+                gap:20px;">
+
+        <!-- LAPORAN PENEMUAN -->
+
+        <article class="panel">
+
+            <p class="eyebrow">LAPORAN PENEMUAN</p>
+
+            <h2>{{ found.nama_barang }}</h2>
+
+            {% if found.foto %}
+                <img
+                    src="{{ url_for('static', filename=found.foto) }}"
+                    alt="Foto barang temuan"
+                    style="width:100%;
+                           height:240px;
+                           object-fit:contain;
+                           border-radius:12px;"
+                >
+            {% endif %}
+
+            <p><strong>Pelapor:</strong>
+                {{ found.nama_pelapor }}
+            </p>
+
+            <p><strong>Kategori:</strong>
+                {{ found.nama_kategori }}
+            </p>
+
+            <p><strong>Merek:</strong>
+                {{ found.merek or '-' }}
+            </p>
+
+            <p><strong>Warna:</strong>
+                {{ found.warna or '-' }}
+            </p>
+
+            <p><strong>Lokasi ditemukan:</strong>
+                {{ found.lokasi_text or '-' }}
+            </p>
+
+            <p><strong>Tanggal ditemukan:</strong>
+                {{ found.tanggal_temuan }}
+            </p>
+
+            <p><strong>Deskripsi:</strong></p>
+
+            <p style="white-space:pre-wrap;">{{ found.deskripsi or '-' }}</p>
+
+        </article>
+
+        <!-- LAPORAN KEHILANGAN -->
+
+        <article class="panel">
+
+            <p class="eyebrow">LAPORAN KEHILANGAN</p>
+
+            {% if lost %}
+
+                <h2>{{ lost.nama_barang }}</h2>
+
+                {% if lost.foto %}
+                    <img
+                        src="{{ url_for('static', filename=lost.foto) }}"
+                        alt="Foto barang hilang"
+                        style="width:100%;
+                               height:240px;
+                               object-fit:contain;
+                               border-radius:12px;"
+                    >
+                {% else %}
+                    <p>Foto barang tidak tersedia.</p>
+                {% endif %}
+
+                <p><strong>Pelapor:</strong>
+                    {{ lost.nama_pelapor }}
+                </p>
+
+                <p><strong>Kategori:</strong>
+                    {{ lost.nama_kategori }}
+                </p>
+
+                <p><strong>Merek:</strong>
+                    {{ lost.merek or '-' }}
+                </p>
+
+                <p><strong>Warna:</strong>
+                    {{ lost.warna or '-' }}
+                </p>
+
+                <p><strong>Lokasi kehilangan:</strong>
+                    {{ lost.lokasi_text or '-' }}
+                </p>
+
+                <p><strong>Tanggal kehilangan:</strong>
+                    {{ lost.tanggal_hilang or '-' }}
+                </p>
+
+                <p><strong>Deskripsi:</strong></p>
+
+                <p style="white-space:pre-wrap;">{{ lost.deskripsi or '-' }}</p>
+
+            {% else %}
+
+                <h3>Laporan kehilangan tidak tersedia</h3>
+
+                <p>
+                    Lanjutkan pemeriksaan berdasarkan
+                    ciri privat dan bukti kepemilikan
+                    yang diberikan pengaju.
+                </p>
+
+            {% endif %}
+
+        </article>
+
+    </div>
+
+    <!-- ANALISIS ATRIBUT -->
+
+    {% if comparisons %}
+
+    <article class="panel">
+
+        <h2>Analisis Kecocokan Atribut</h2>
+
+        <div style="overflow-x:auto;">
+
+            <table style="width:100%;
+                          border-collapse:collapse;">
+
+                <thead>
+                    <tr>
+                        <th style="padding:12px;text-align:left;">
+                            Atribut
+                        </th>
+                        <th style="padding:12px;text-align:left;">
+                            Penemuan
+                        </th>
+                        <th style="padding:12px;text-align:left;">
+                            Kehilangan
+                        </th>
+                        <th style="padding:12px;text-align:left;">
+                            Pemeriksaan
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in comparisons %}
+
+                    <tr style="border-top:1px solid #e5dff0;">
+
+                        <td style="padding:12px;">
+                            {{ item.atribut }}
+                        </td>
+
+                        <td style="padding:12px;">
+                            {{ item.temuan }}
+                        </td>
+
+                        <td style="padding:12px;">
+                            {{ item.kehilangan }}
+                        </td>
+
+                        <td style="padding:12px;">
+
+                            {% if item.status == 'Sesuai' %}
+
+                                <strong style="color:#27856b;">
+                                    Sesuai
+                                </strong>
+
+                            {% else %}
+
+                                <strong style="color:#a36c25;">
+                                    {{ item.status }}
+                                </strong>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </article>
+
+    {% endif %}
+
+    <!-- VERIFIKASI KEPEMILIKAN -->
+
+    <article class="panel">
+
+        <p class="eyebrow">INFORMASI RAHASIA</p>
+
+        <h2>Verifikasi Kepemilikan</h2>
+
+        <p>
+            Informasi berikut hanya diperuntukkan
+            bagi pengelola yang berwenang.
+        </p>
+
+        <div style="display:grid;
+                    grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
+                    gap:16px;">
+
+            <div style="background:#f5f0fc;
+                        padding:20px;
+                        border-radius:14px;">
+
+                <h3>Ciri Privat dari Penemu</h3>
+
+                <p style="white-space:pre-wrap;">{{ found.ciri_privat or 'Tidak tersedia' }}</p>
+
+            </div>
+
+            <div style="background:#edf8f4;
+                        padding:20px;
+                        border-radius:14px;">
+
+                <h3>Jawaban Pengaju Klaim</h3>
+
+                <p style="white-space:pre-wrap;">{{ claim.jawaban_ciri or 'Tidak tersedia' }}</p>
+
+            </div>
+
+        </div>
+
+        <h3>Bukti Kepemilikan Tambahan</h3>
+
+        {% if claim.bukti_alternatif %}
+
+            <a class="btn outline"
+               href="{{ url_for('admin_claim_evidence', cid=claim.id_claim) }}"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                Buka Lampiran Bukti
+
+            </a>
+
+        {% else %}
+
+            <p>
+                Pengaju tidak menyertakan lampiran
+                bukti kepemilikan tambahan.
+            </p>
+
+        {% endif %}
+
+        <h3>Hasil Verifikasi Tercatat</h3>
+
+        <p><strong>Skor verifikasi:</strong>
+
+            {% if claim.skor_verifikasi is not none %}
+                {{ claim.skor_verifikasi }}
+            {% else %}
+                Belum dinilai
+            {% endif %}
+
+        </p>
+
+        <p><strong>Hasil verifikasi:</strong>
+            {{ claim.hasil_verifikasi or 'Belum dinilai' }}
+        </p>
+
+    </article>
+
+    <!-- PENERIMAAN FISIK -->
+
+    <article class="panel">
+
+        <h2>Status Penerimaan Fisik Barang</h2>
+
+        {% if physical_received %}
+
+            <p class="alert success">
+                Penerimaan fisik barang telah tercatat
+                dan tiket penyerahan telah digunakan.
+            </p>
+
+        {% else %}
+
+            <p class="alert warning">
+                Penerimaan fisik barang belum terverifikasi.
+                Klaim belum dapat disetujui.
+            </p>
+
+        {% endif %}
+
+        <p><strong>Nomor tiket penyerahan:</strong>
+            {{ found.nomor_tiket or '-' }}
+        </p>
+
+        <p><strong>Status tiket:</strong>
+            {{ found.status_deposit or '-' }}
+        </p>
+
+        <p><strong>Lokasi penyimpanan:</strong>
+            {{ found.lokasi_simpan or '-' }}
+        </p>
+
+        <p><strong>Waktu penerimaan:</strong>
+            {{ found.tanggal_diterima or '-' }}
+        </p>
+
+        <p><strong>Status barang:</strong>
+
+            {% if found.status_laporan == 'tersimpan' %}
+                Menunggu Pemilik
+            {% else %}
+                {{ found.status_laporan | replace('_', ' ') | title }}
+            {% endif %}
+
+        </p>
+
+    </article>
+
+    
+    <!-- KEPUTUSAN PENGELOLA -->
+
+    <article class="panel">
+
+        <h2>Keputusan Pengelola</h2>
+
+        {% if claim.status_klaim in ['diajukan','perlu_tinjauan'] %}
+
+        <form method="post"
+              action="{{ url_for('admin_claim', cid=claim.id_claim) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <h3>Validasi Hubungan Laporan</h3>
+            {% if claim.id_match is not none %}
+            <p>Laporan yang dipilih: {% if lost %}#{{ lost.id_lost }} — {{ lost.nama_barang }} ({{ lost.status_laporan }}){% else %}Hubungan tidak valid{% endif %}</p>
+            {% if lost %}<p><strong>Ciri khusus laporan kehilangan:</strong> {{ lost.ciri_khusus }}</p>{% endif %}
+            <label for="hubungan">Hasil pemeriksaan hubungan</label>
+            <select id="hubungan" name="hubungan_laporan" required>
+                <option value="">Pilih hasil</option>
+                <option value="sesuai">Laporan berkaitan dengan barang ini</option>
+                <option value="tidak_sesuai">Laporan tidak berkaitan</option>
+                <option value="belum_pasti">Perlu pemeriksaan lanjutan</option>
+            </select>
+            {% else %}
+            <p>Klaim tidak terhubung dengan laporan kehilangan. Tidak ada laporan kehilangan yang akan ditutup otomatis.</p>
+            <label><input type="checkbox" name="hubungan_laporan" value="tanpa_laporan" required style="width:auto"> Saya memahami klaim ini tanpa laporan kehilangan terkait.</label>
+            {% endif %}
+            <h3>Hasil Pemeriksaan Kepemilikan</h3>
+
+            <label for="ciri">
+                Kesesuaian ciri privat
+            </label>
+
+            <select id="ciri" name="hasil_ciri" required>
+
+                <option value="">
+                    Pilih hasil pemeriksaan
+                </option>
+
+                <option value="sesuai">
+                    Sesuai
+                </option>
+
+                <option value="tidak_sesuai">
+                    Tidak sesuai
+                </option>
+
+                <option value="belum_meyakinkan">
+                    Belum meyakinkan
+                </option>
+
+            </select>
+
+            <label for="bukti">
+                Pemeriksaan bukti kepemilikan
+            </label>
+
+            <select id="bukti" name="hasil_bukti" required>
+
+                <option value="">
+                    Pilih hasil pemeriksaan
+                </option>
+
+                <option value="mendukung">
+                    Mendukung kepemilikan
+                </option>
+
+                <option value="tidak_mendukung">
+                    Tidak mendukung kepemilikan
+                </option>
+
+                <option value="tidak_tersedia">
+                    Bukti tambahan tidak tersedia
+                </option>
+
+            </select>
+
+            <label for="hasil_verifikasi">
+                Kesimpulan verifikasi
+            </label>
+
+            <select id="hasil_verifikasi"
+                    name="hasil_verifikasi"
+                    required>
+
+                <option value="">
+                    Pilih kesimpulan
+                </option>
+
+                <option value="lolos">
+                    Lolos verifikasi
+                </option>
+
+                <option value="perlu_tinjauan">
+                    Perlu pemeriksaan lanjutan
+                </option>
+
+                <option value="tidak_lolos">
+                    Tidak lolos verifikasi
+                </option>
+
+            </select>
+
+            <label for="catatan">
+                Catatan hasil pemeriksaan
+            </label>
+
+            <textarea
+                id="catatan"
+                name="catatan"
+                rows="5"
+                maxlength="1000"
+                placeholder="Jelaskan dasar keputusan berdasarkan ciri privat, jawaban pengaju, bukti kepemilikan, dan perbedaan atribut laporan."
+                required
+            ></textarea>
+
+            <div style="margin:16px 0;">
+
+                <label style="display:flex;
+                              align-items:flex-start;
+                              gap:10px;">
+
+                    <input
+                        type="checkbox"
+                        name="konfirmasi_verifikasi"
+                        value="1"
+                        style="width:auto;"
+                        required
+                    >
+
+                    <span>
+                        Saya telah memeriksa informasi
+                        kepemilikan dan bertanggung jawab
+                        atas hasil verifikasi ini.
+                    </span>
+
+                </label>
+
+            </div>
+
+            {% if not can_approve %}
+
+                <p class="alert warning">
+                    Persyaratan persetujuan klaim
+                    belum terpenuhi.
+                </p>
+
+            {% endif %}
+
+            <div class="actions">
+
+                <button
+                    type="submit"
+                    class="btn"
+                    name="decision"
+                    value="disetujui"
+                    {% if not can_approve %}disabled{% endif %}
+                >
+                    Setujui Klaim
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn outline"
+                    name="decision"
+                    value="perlu_tinjauan"
+                >
+                    Tinjau Lebih Lanjut
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn danger"
+                    name="decision"
+                    value="ditolak"
+                >
+                    Tolak Klaim
+                </button>
+
+            </div>
+
+        </form>
+
+        {% else %}
+
+            <p>Pengajuan klaim ini telah diproses.</p>
+
+            <p>
+                <strong>Keputusan:</strong>
+                {{ claim.status_klaim | replace('_', ' ') | title }}
+            </p>
+
+            <p>
+                <strong>Hasil verifikasi:</strong>
+                {{ claim.hasil_verifikasi or '-' }}
+            </p>
+
+            <p>
+                <strong>Catatan pengelola:</strong>
+                {{ claim.catatan_pengelola or '-' }}
+            </p>
+
+            <p>
+                <strong>Waktu keputusan:</strong>
+                {{ claim.waktu_keputusan or '-' }}
+            </p>
+
+        {% endif %}
+
+    </article>
+
+
+
+</section>
+
+{% endblock %}

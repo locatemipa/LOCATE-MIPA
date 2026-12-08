@@ -1,0 +1,720 @@
+
+{# Halaman: pelapor/dashboard.html #}
+
+{% extends 'layouts/base.html' %}
+
+{% block content %}
+
+<style>
+
+    .lm-grid {
+        display: grid;
+        grid-template-columns: repeat(
+            auto-fit, minmax(240px, 1fr)
+        );
+        gap: 20px;
+        margin: 20px 0;
+    }
+
+    .lm-section {
+        margin-top: 36px;
+    }
+
+    .lm-card {
+        background: rgba(255,255,255,.92);
+        border: 1px solid #e9e4f2;
+        border-radius: 20px;
+        padding: 22px;
+        box-shadow: 0 5px 20px rgba(65,45,100,.05);
+    }
+
+    .lm-card h3 {
+        margin: 10px 0;
+        color: #40335f;
+    }
+
+    .lm-card p {
+        margin: 7px 0;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .lm-status {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        margin: 8px 0;
+    }
+
+    .lm-waiting {
+        background: #fff1d5;
+        color: #936313;
+    }
+
+    .lm-success {
+        background: #dff3e9;
+        color: #28765d;
+    }
+
+    .lm-neutral {
+        background: #eee8f8;
+        color: #6e58a5;
+    }
+
+    .lm-score {
+        font-size: 30px;
+        font-weight: 800;
+        color: #7862b5;
+    }
+
+    .lm-progress {
+        width: 100%;
+        height: 10px;
+        background: #ece7f5;
+        border-radius: 20px;
+        overflow: hidden;
+        margin: 12px 0;
+    }
+
+    .lm-progress-fill {
+        height: 100%;
+        background: #7862b5;
+        border-radius: 20px;
+    }
+
+    .lm-photo {
+        width: 100%;
+        height: 180px;
+        object-fit: contain;
+        background: #f7f5fb;
+        border-radius: 12px;
+        margin-bottom: 10px;
+    }
+
+    .lm-best {
+        border: 2px solid #8c76c4;
+    }
+
+    .lm-best-label {
+        display: inline-block;
+        background: #eee8fa;
+        color: #7055ac;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 7px 12px;
+        border-radius: 20px;
+        margin-bottom: 12px;
+    }
+
+    .lm-service {
+        background: #e9f5f0;
+        border: 1px solid #cfe6db;
+        border-radius: 15px;
+        padding: 16px;
+        margin-top: 15px;
+    }
+
+    .lm-empty {
+        padding: 20px;
+        border: 1px dashed #d8cfe9;
+        border-radius: 15px;
+        color: #81798e;
+        background: rgba(255,255,255,.5);
+    }
+
+    .lm-notification {
+        border-left: 4px solid #7862b5;
+        margin-bottom: 12px;
+    }
+
+    .lm-date {
+        color: #8c8499;
+        font-size: 12px;
+    }
+
+    @media (max-width: 600px) {
+
+        .lm-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .lm-card {
+            padding: 16px;
+        }
+
+    }
+
+</style>
+
+
+<p class="eyebrow">RUANG PELAPOR</p>
+
+<h1>Dashboard</h1>
+
+{% if current_user %}
+<p>
+    Halo, {{ current_user.nama_lengkap }}!
+    Pantau laporan dan rekomendasi barangmu di sini.
+</p>
+{% endif %}
+
+
+{# ================================================== #}
+{# 1. RINGKASAN DASHBOARD                              #}
+{# ================================================== #}
+
+<div class="stats">
+
+    <div>
+        <b>{{ counts.kehilangan }}</b>
+        <span>Laporan kehilangan</span>
+    </div>
+
+    <div>
+        <b>{{ counts.temuan }}</b>
+        <span>Laporan temuan</span>
+    </div>
+
+    <div>
+        <b>{{ counts.kecocokan }}</b>
+        <span>Potensi kecocokan</span>
+    </div>
+
+    <div>
+        <b>{{ counts.klaim }}</b>
+        <span>Klaim</span>
+    </div>
+
+</div>
+
+
+<div class="actions">
+
+    <a class="btn"
+       href="{{ url_for('lost_create') }}">
+        + Kehilangan
+    </a>
+
+    <a class="btn outline"
+       href="{{ url_for('found_create') }}">
+        + Penemuan
+    </a>
+
+</div>
+
+
+{# ================================================== #}
+{# 2. REKOMENDASI BARANG TEMUAN                        #}
+{# ================================================== #}
+
+<section class="lm-section">
+
+    <h2>Rekomendasi Barang Temuan</h2>
+
+    <p>
+        Barang serupa diurutkan berdasarkan
+        skor kecocokan tertinggi.
+    </p>
+
+    {% set rekomendasi = matches
+        | selectattr('id_pemilik', 'equalto', session['uid'])
+        | list %}
+
+    <div class="lm-grid">
+
+        {% for m in rekomendasi %}
+
+        <article class="lm-card
+            {% if loop.first %}lm-best{% endif %}">
+
+            {% if loop.first %}
+            <span class="lm-best-label">
+                Paling Direkomendasikan
+            </span>
+            {% endif %}
+
+            {% if m.foto %}
+            <img
+                class="lm-photo"
+                src="{{ url_for('static', filename=m.foto) }}"
+                alt="Foto {{ m.nama_temuan }}"
+            >
+            {% endif %}
+
+            <h3>{{ m.nama_temuan }}</h3>
+
+            <p>
+                <strong>Laporan kehilangan:</strong>
+                {{ m.nama_hilang }}
+            </p>
+
+            <div class="lm-score">
+                {{ m.skor_kecocokan }}%
+            </div>
+
+            <div class="lm-progress">
+                <div
+                    class="lm-progress-fill"
+                    style="width: {{ m.skor_kecocokan }}%;">
+                </div>
+            </div>
+
+            {% if m.skor_kecocokan >= 85 %}
+
+                <span class="lm-status lm-success">
+                    Kecocokan Sangat Tinggi
+                </span>
+
+            {% elif m.skor_kecocokan >= 70 %}
+
+                <span class="lm-status lm-success">
+                    Kecocokan Tinggi
+                </span>
+
+            {% else %}
+
+                <span class="lm-status lm-neutral">
+                    Kecocokan Sedang
+                </span>
+
+            {% endif %}
+
+            <p>
+                <strong>Merek:</strong>
+                {{ m.merek or '-' }}
+            </p>
+
+            <p>
+                <strong>Warna:</strong>
+                {{ m.warna }}
+            </p>
+
+            <p>
+                <strong>Lokasi ditemukan:</strong>
+                {{ m.lokasi_text or '-' }}
+            </p>
+
+            <p>
+                <strong>Tanggal ditemukan:</strong>
+                {{ m.tanggal_temuan }}
+            </p>
+
+            {% if m.status_temuan == 'menunggu_penyerahan' %}
+
+                <span class="lm-status lm-waiting">
+                    Belum Diserahkan ke Pengelola
+                </span>
+
+            {% elif m.status_temuan == 'tersimpan' %}
+
+                <span class="lm-status lm-success">
+                    Tersimpan di Pos LOCATE MIPA
+                </span>
+
+            {% endif %}
+
+            <p class="muted">
+                Skor kecocokan bukan bukti kepemilikan.
+                Klaim tetap memerlukan verifikasi.
+            </p>
+
+            <a class="btn full"
+               href="{{ url_for('claim', found_id=m.id_found) }}">
+                Ajukan Klaim
+            </a>
+
+        </article>
+
+        {% else %}
+
+        <div class="lm-empty">
+            Belum ada barang temuan yang sesuai
+            dengan laporan kehilanganmu.
+            Sistem akan melakukan pencocokan otomatis
+            ketika laporan baru dibuat.
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+{# ================================================== #}
+{# 3. LAPORAN KEHILANGAN SAYA                          #}
+{# ================================================== #}
+
+<section class="lm-section">
+
+    <h2>Laporan Kehilangan Saya</h2>
+
+    <div class="lm-grid">
+
+        {% for l in lost_reports %}
+
+        <article class="lm-card">
+
+            {% if l.foto %}
+            <img
+                class="lm-photo"
+                src="{{ url_for('static', filename=l.foto) }}"
+                alt="Foto {{ l.nama_barang }}"
+            >
+            {% endif %}
+
+            <h3>{{ l.nama_barang }}</h3>
+
+            {% if l.status_laporan == 'aktif' %}
+
+                <span class="lm-status lm-waiting">
+                    Belum Ditemukan
+                </span>
+
+            {% elif l.status_laporan == 'ditemukan' %}
+
+                <span class="lm-status lm-success">
+                    Ditemukan
+                </span>
+
+            {% elif l.status_laporan == 'selesai' %}
+
+                <span class="lm-status lm-success">
+                    Selesai
+                </span>
+
+            {% else %}
+
+                <span class="lm-status lm-neutral">
+                    {{ l.status_laporan
+                        | replace('_', ' ')
+                        | title }}
+                </span>
+
+            {% endif %}
+
+            <p>
+                <strong>ID Laporan:</strong>
+                #L{{ l.id_lost }}
+            </p>
+
+            <p>
+                <strong>Kategori:</strong>
+                {{ l.nama_kategori }}
+            </p>
+
+            <p>
+                <strong>Merek:</strong>
+                {{ l.merek or '-' }}
+            </p>
+
+            <p>
+                <strong>Warna:</strong>
+                {{ l.warna }}
+            </p>
+
+            <p>
+                <strong>Lokasi kehilangan:</strong>
+                {{ l.lokasi_text or '-' }}
+            </p>
+
+            <p>
+                <strong>Tanggal kehilangan:</strong>
+                {{ l.tanggal_hilang }}
+            </p>
+
+            {% set hasil = matches
+                | selectattr('id_lost', 'equalto', l.id_lost)
+                | list %}
+
+            {% if hasil %}
+
+            <div class="lm-service">
+                <strong>
+                    {{ hasil | length }}
+                    potensi kecocokan tersedia.
+                </strong>
+
+                <p>
+                    Skor tertinggi:
+                    {{ hasil[0].skor_kecocokan }}%
+                </p>
+            </div>
+
+            {% endif %}
+
+        </article>
+
+        {% else %}
+
+        <div class="lm-empty">
+            Kamu belum memiliki laporan kehilangan.
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+{# ================================================== #}
+{# 4. LAPORAN PENEMUAN SAYA                            #}
+{# ================================================== #}
+
+<section class="lm-section">
+
+    <h2>Laporan Penemuan Saya</h2>
+
+    <div class="lm-grid">
+
+        {% for f in found_reports %}
+
+        <article class="lm-card">
+
+            {% if f.foto %}
+            <img
+                class="lm-photo"
+                src="{{ url_for('static', filename=f.foto) }}"
+                alt="Foto {{ f.nama_barang }}"
+            >
+            {% endif %}
+
+            <h3>{{ f.nama_barang }}</h3>
+
+            {% if f.status_laporan == 'menunggu_penyerahan' %}
+
+                <span class="lm-status lm-waiting">
+                    Belum Diserahkan
+                </span>
+
+            {% elif f.status_laporan == 'tersimpan' %}
+
+                <span class="lm-status lm-success">
+                    Tersimpan di Pos
+                </span>
+
+            {% else %}
+
+                <span class="lm-status lm-neutral">
+                    {{ f.status_laporan
+                        | replace('_', ' ')
+                        | title }}
+                </span>
+
+            {% endif %}
+
+            <p>
+                <strong>ID Laporan:</strong>
+                #F{{ f.id_found }}
+            </p>
+
+            <p>
+                <strong>Kategori:</strong>
+                {{ f.nama_kategori }}
+            </p>
+
+            <p>
+                <strong>Merek:</strong>
+                {{ f.merek or '-' }}
+            </p>
+
+            <p>
+                <strong>Warna:</strong>
+                {{ f.warna }}
+            </p>
+
+            <p>
+                <strong>Lokasi penemuan:</strong>
+                {{ f.lokasi_text or '-' }}
+            </p>
+
+            <p>
+                <strong>Tanggal penemuan:</strong>
+                {{ f.tanggal_temuan }}
+            </p>
+
+            {% set hasil = matches
+                | selectattr('id_found', 'equalto', f.id_found)
+                | list %}
+
+            {% if hasil %}
+
+            <div class="lm-service">
+
+                <strong>
+                    {{ hasil | length }}
+                    laporan kehilangan serupa.
+                </strong>
+
+                <p>
+                    Skor tertinggi:
+                    {{ hasil[0].skor_kecocokan }}%
+                </p>
+
+            </div>
+
+            {% endif %}
+
+            {% if f.status_laporan == 'menunggu_penyerahan' %}
+
+            <div class="lm-service">
+
+                <strong>Instruksi Penyerahan</strong>
+
+                <p>
+                    Silakan serahkan barang kepada
+                    pengelola LOCATE MIPA.
+                </p>
+
+                <p>
+                    <strong>Tempat:</strong>
+                    {{ f.nama_tempat }}
+                </p>
+
+                <p>
+                    <strong>Lokasi:</strong>
+                    {{ f.deskripsi_lokasi }}
+                </p>
+
+                <p>
+                    <strong>Hari:</strong>
+                    {{ f.hari_operasi }}
+                </p>
+
+                <p>
+                    <strong>Jam:</strong>
+                    {{ f.jam_buka }} -
+                    {{ f.jam_tutup }}
+                </p>
+
+                <p>
+                    Status akan diperbarui setelah
+                    pengelola mengonfirmasi penerimaan.
+                </p>
+
+            </div>
+
+            {% elif f.status_laporan == 'tersimpan' %}
+
+            <div class="lm-service">
+
+                <strong>
+                    Barang telah diterima pengelola.
+                </strong>
+
+                <p>
+                    Lokasi penyimpanan:
+                    {{ f.lokasi_simpan or f.deskripsi_lokasi }}
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </article>
+
+        {% else %}
+
+        <div class="lm-empty">
+            Kamu belum memiliki laporan penemuan.
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+{# ================================================== #}
+{# 5. NOTIFIKASI TERBARU                               #}
+{# ================================================== #}
+
+<section class="lm-section">
+
+    <h2>Notifikasi Terbaru</h2>
+
+    {% for n in notifications %}
+
+    <article class="lm-card lm-notification">
+
+        <strong>{{ n.judul }}</strong>
+
+        {% if not n.sudah_dibaca %}
+        <span class="lm-status lm-neutral">
+            Baru
+        </span>
+        {% endif %}
+
+        <p>{{ n.pesan }}</p>
+
+        <span class="lm-date">
+            {{ n.created_at }}
+        </span>
+
+    </article>
+
+    {% else %}
+
+    <div class="lm-empty">
+        Belum ada notifikasi.
+    </div>
+
+    {% endfor %}
+
+    <div class="actions">
+
+        <a class="btn outline"
+           href="{{ url_for('notifications') }}">
+            Lihat Semua Notifikasi
+        </a>
+
+    </div>
+
+</section>
+
+
+{# ================================================== #}
+{# 6. INFORMASI POS PENYIMPANAN                        #}
+{# ================================================== #}
+
+{% if service_point %}
+
+<section class="lm-section">
+
+    <h2>Pos Penyimpanan Barang</h2>
+
+    <div class="lm-card">
+
+        <h3>{{ service_point.nama_tempat }}</h3>
+
+        <p>
+            <strong>Lokasi:</strong>
+            {{ service_point.deskripsi_lokasi }}
+        </p>
+
+        <p>
+            <strong>Hari operasional:</strong>
+            {{ service_point.hari_operasi }}
+        </p>
+
+        <p>
+            <strong>Jam operasional:</strong>
+            {{ service_point.jam_buka }} -
+            {{ service_point.jam_tutup }}
+        </p>
+
+        <p>
+            {{ service_point.catatan_layanan or '' }}
+        </p>
+
+    </div>
+
+</section>
+
+{% endif %}
+
+{% endblock %}

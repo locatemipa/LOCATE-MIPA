@@ -1,0 +1,10 @@
+/* KONTEN */
+
+.wrap {
+    max-width: 1160px;
+    width: 100%;
+    margin: 38px auto;
+    padding: 0 24px;
+    min-height: 75vh;
+}
+

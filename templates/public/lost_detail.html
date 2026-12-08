@@ -1,0 +1,6 @@
+{% extends 'layouts/base.html' %}
+{% block title %}Detail Barang Hilang | LOCATE MIPA{% endblock %}
+{% block content %}
+<div class="panel detail-item"><p class="eyebrow">BARANG HILANG</p><h1>{{ item.nama_barang }}</h1>
+{% if item.status_laporan == 'dikembalikan' %}<p style="color:#286746;font-weight:700">Dikembalikan — barang telah kembali kepada pemiliknya.</p>{% elif item.status_laporan == 'berpotensi_cocok' %}<p style="color:#89621d;font-weight:700">Berpotensi cocok</p>{% else %}<p style="color:#2456a6;font-weight:700">Aktif — sedang dicari</p>{% endif %}
+{% if item.foto %}<div class="detail-image"><img src="{{ url_for('static',filename=item.foto) }}" alt="{{ item.nama_barang }}"></div>{% endif %}<h3>Informasi Barang</h3><p><strong>Nama barang:</strong> {{ item.nama_barang }}</p><p><strong>Merek:</strong> {{ item.merek or 'Tidak dicantumkan' }}</p><p><strong>Warna:</strong> {{ item.warna or 'Tidak dicantumkan' }}</p><p><strong>Kategori:</strong> {{ item.nama_kategori }}</p><p><strong>Deskripsi:</strong> {{ item.deskripsi }}</p><p><strong>Tanggal hilang:</strong> {{ item.tanggal_hilang }}</p><p><strong>Lokasi kehilangan:</strong> {{ item.lokasi_text or 'Tidak dicantumkan' }}</p><a href="/" class="btn outline">Kembali ke Beranda</a></div>{% endblock %}

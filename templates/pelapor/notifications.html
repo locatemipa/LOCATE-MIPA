@@ -1,0 +1,237 @@
+
+{# Halaman: pelapor/notifications.html #}
+
+{% extends 'layouts/base.html' %}
+
+{% block content %}
+
+<style>
+    .lm-notif-list {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        margin-top: 30px;
+    }
+
+    .lm-notif-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 18px;
+        background: white;
+        padding: 24px;
+        border-radius: 20px;
+        border: 1px solid #e9e4f1;
+        box-shadow: 0 6px 20px rgba(65,54,99,.05);
+    }
+
+    .lm-notif-unread {
+        border-left: 5px solid #7560b4;
+    }
+
+    .lm-notif-icon {
+        flex-shrink: 0;
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eee8fa;
+        border-radius: 15px;
+        font-size: 23px;
+    }
+
+    .lm-notif-body {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .lm-notif-body h3 {
+        margin: 0 0 10px;
+        color: #413663;
+    }
+
+    .lm-notif-body p {
+        margin: 8px 0;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    .lm-notif-time {
+        font-size: 13px;
+        color: #8a8495;
+    }
+
+    .lm-notif-new {
+        display: inline-block;
+        background: #eee8fa;
+        color: #7560b4;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        margin-bottom: 8px;
+    }
+
+    .lm-notif-action {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    .lm-notif-empty {
+        text-align: center;
+        padding: 50px 20px;
+        background: white;
+        border-radius: 20px;
+    }
+
+    @media (max-width: 600px) {
+        .lm-notif-card {
+            padding: 18px;
+            gap: 12px;
+        }
+
+        .lm-notif-icon {
+            width: 36px;
+            height: 36px;
+            font-size: 18px;
+        }
+    }
+</style>
+
+<p class="eyebrow">LOCATE MIPA</p>
+
+<h1>Notifikasi</h1>
+
+<p>
+    Pantau informasi kecocokan barang,
+    perkembangan klaim, dan proses
+    serah terima barangmu.
+</p>
+
+<!-- FORM BACA SEMUA NOTIFIKASI -->
+
+{% if notifications %}
+
+<form method="POST"
+      action="{{ url_for('read_all_notifications') }}"
+      style="margin-top: 20px;">
+
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <button type="submit" class="btn outline">
+        Tandai semua sudah dibaca
+    </button>
+
+</form>
+
+{% endif %}
+
+<!-- DAFTAR NOTIFIKASI -->
+
+<div class="lm-notif-list">
+
+    {% for n in notifications %}
+
+    <article class="lm-notif-card
+        {% if not n.sudah_dibaca %}
+            lm-notif-unread
+        {% endif %}">
+
+        <div class="lm-notif-icon">
+
+            {% if n.tipe_referensi == 'MATCH_RESULT' %}
+                🔍
+            {% elif n.tipe_referensi == 'DEPOSIT_TICKET' %}
+                📦
+            {% elif n.tipe_notif == 'tiket' %}
+                🎫
+            {% elif n.tipe_referensi == 'CLAIM' %}
+                📋
+            {% else %}
+                🔔
+            {% endif %}
+
+        </div>
+
+        <div class="lm-notif-body">
+
+            {% if not n.sudah_dibaca %}
+                <span class="lm-notif-new">
+                    Baru
+                </span>
+            {% endif %}
+
+            <h3>{{ n.judul }}</h3>
+
+            <p>{{ n.pesan }}</p>
+
+            <span class="lm-notif-time">
+
+                {% if n.created_at %}
+                    {{ n.created_at.strftime(
+                        '%d/%m/%Y · %H:%M'
+                    ) }}
+                {% endif %}
+
+            </span>
+
+            {% if current_user
+                and current_user.role == 'pelapor' %}
+
+            <div class="lm-notif-action">
+
+                {% if n.tipe_referensi == 'MATCH_RESULT' %}
+
+                <a class="btn outline"
+                   href="{{ url_for('dashboard') }}">
+                    Lihat Dashboard
+                </a>
+
+                {% elif n.tipe_referensi == 'DEPOSIT_TICKET'
+                    or n.tipe_notif == 'tiket' %}
+
+                <a class="btn"
+                   href="{{ url_for('tickets') }}">
+                    Lihat Tiket
+                </a>
+
+                {% elif n.tipe_referensi == 'CLAIM' %}
+
+                <a class="btn outline"
+                   href="{{ url_for('dashboard') }}">
+                    Lihat Perkembangan
+                </a>
+
+                {% endif %}
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </article>
+
+    {% else %}
+
+    <div class="lm-notif-empty">
+
+        <div style="font-size:45px;">🔔</div>
+
+        <h3>Belum Ada Notifikasi</h3>
+
+        <p>
+            Informasi terbaru mengenai laporanmu
+            akan muncul di sini.
+        </p>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

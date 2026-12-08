@@ -1,0 +1,67 @@
+{% extends 'layouts/base.html' %}
+
+{% block content %}
+
+<div class="form-card" style="text-align:center;">
+
+    <p class="eyebrow">LOCATE MIPA</p>
+
+    <h1>Tiket Penyerahan Barang</h1>
+
+    <p>{{ ticket.nomor_tiket }}</p>
+
+    <hr>
+
+    <img
+        src="{{ ticket.qr_image }}"
+        alt="QR Penyerahan Barang"
+        style="width:220px; max-width:100%; background:white; border-radius:12px;"
+    >
+
+    <p class="muted">Pindai QR untuk verifikasi penyerahan</p>
+
+    <h3>Atau gunakan kode OTP</h3>
+
+    <div style="
+        font-size:36px;
+        font-weight:700;
+        letter-spacing:8px;
+        padding:20px;
+        margin:15px 0;
+        background:#f1edf8;
+        color:#594780;
+        border-radius:12px;
+    ">
+        {{ ticket.kode_otp }}
+    </div>
+
+    <p>
+        <strong>Berlaku hingga:</strong><br>
+        {{ ticket.berlaku_hingga.strftime('%d-%m-%Y %H:%M') }}
+    </p>
+
+    <div class="panel" style="text-align:left;">
+
+        <strong>Petunjuk Penyerahan</strong>
+
+        <ol>
+            <li>Bawa barang temuan kepada pengelola.</li>
+            <li>Tunjukkan QR atau kode OTP ini.</li>
+            <li>Tunggu konfirmasi penerimaan barang.</li>
+            <li>Status barang akan diperbarui otomatis.</li>
+        </ol>
+
+        <p class="muted">
+            Jangan membagikan kode kepada pihak lain.
+            Penerbitan kode baru membatalkan kode sebelumnya.
+        </p>
+
+    </div>
+
+    <a class="btn full" href="{{ url_for('tickets') }}">
+        Kembali ke Tiket Saya
+    </a>
+
+</div>
+
+{% endblock %}

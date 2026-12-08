@@ -1,0 +1,52 @@
+/* TOMBOL */
+
+.btn {
+    display: inline-block;
+    border: 0;
+    background: var(--purple);
+    color: white !important;
+    text-decoration: none;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+    box-shadow: 0 5px 14px rgba(117, 96, 181, .18);
+}
+
+.btn:hover {
+    background: var(--purple-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(117, 96, 181, .23);
+}
+
+.btn.small {
+    padding: 10px 17px;
+    border-radius: 30px;
+}
+
+.btn.outline {
+    background: white;
+    color: var(--purple) !important;
+    border: 1px solid #D8CEEF;
+    box-shadow: none;
+}
+
+.btn.full {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.btn.danger {
+    background: #C96B7E;
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 22px 0;
+}
+

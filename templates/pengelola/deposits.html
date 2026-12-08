@@ -1,0 +1,284 @@
+
+{% extends 'layouts/base.html' %}
+
+{% block title %}
+Penerimaan Barang | LOCATE MIPA
+{% endblock %}
+
+{% block content %}
+
+<section class="admin-page">
+
+    <p class="eyebrow">AREA PENGELOLA</p>
+
+    <h1>Penerimaan Barang</h1>
+
+    <p>
+        Kelola dan verifikasi penyerahan barang temuan
+        sebelum barang disimpan di lokasi penyimpanan
+        LOCATE MIPA.
+    </p>
+
+    <div class="actions">
+        <a class="btn outline"
+           href="{{ url_for('admin_dashboard') }}">
+            Kembali ke Dashboard
+        </a>
+    </div>
+
+    <div class="stats">
+        <div>
+            <b>{{ deposits | length }}</b>
+            <span>Menunggu Penyerahan</span>
+        </div>
+
+        <div>
+            <b>{{ deposits | selectattr(
+                'status_tiket', 'equalto', 'aktif'
+            ) | list | length }}</b>
+            <span>Tiket Aktif</span>
+        </div>
+
+        <div>
+            <b>{{ deposits | selectattr(
+                'status_tiket', 'equalto', 'kedaluwarsa'
+            ) | list | length }}</b>
+            <span>Tiket Kedaluwarsa</span>
+        </div>
+
+        <div>
+            <b>{{ deposits | selectattr(
+                'status_tiket', 'equalto', 'terkunci'
+            ) | list | length }}</b>
+            <span>Tiket Terkunci</span>
+        </div>
+    </div>
+
+    <h2>Daftar Barang Menunggu Penyerahan</h2>
+
+    {% for d in deposits %}
+
+    <article class="panel admin-deposit-card">
+
+        <div class="admin-deposit-info">
+
+            {% if d.foto %}
+            <img
+                src="{{ url_for('static', filename=d.foto) }}"
+                alt="Foto {{ d.nama_barang }}"
+                width="150"
+                height="150"
+                style="object-fit:cover; border-radius:12px;"
+                loading="lazy"
+            >
+            {% endif %}
+
+            <div>
+
+                <p class="eyebrow">
+                    LAPORAN #{{ d.id_found }}
+                </p>
+
+                <h2>{{ d.nama_barang }}</h2>
+
+                <p>
+                    <strong>Merek:</strong>
+                    {{ d.merek or '-' }}
+                </p>
+
+                <p>
+                    <strong>Warna:</strong>
+                    {{ d.warna or '-' }}
+                </p>
+
+                <p>
+                    <strong>Penemu:</strong>
+                    {{ d.nama_penemu }}
+                </p>
+
+                <p>
+                    <strong>Tanggal ditemukan:</strong>
+                    {{ d.tanggal_temuan }}
+                </p>
+
+                <p>
+                    <strong>Titik penyerahan:</strong>
+                    {{ d.nama_tempat }}
+                </p>
+
+                <p>
+                    <strong>Status barang:</strong>
+                    Menunggu Penyerahan
+                </p>
+
+            </div>
+
+        </div>
+
+        <hr>
+
+        <h3>Informasi Tiket Penyerahan</h3>
+
+        <p>
+            <strong>Nomor tiket:</strong>
+            {{ d.nomor_tiket or 'Belum diterbitkan' }}
+        </p>
+
+        <p>
+            <strong>Berlaku hingga:</strong>
+            {{ d.berlaku_hingga or '-' }}
+        </p>
+
+        <p>
+            <strong>Status tiket:</strong>
+
+            {% if d.status_tiket == 'aktif' %}
+                Aktif
+            {% elif d.status_tiket == 'kedaluwarsa' %}
+                Kedaluwarsa
+            {% elif d.status_tiket == 'terkunci' %}
+                Terkunci
+            {% elif d.status_tiket == 'digunakan' %}
+                Digunakan
+            {% elif d.status_tiket == 'dibatalkan' %}
+                Dibatalkan
+            {% else %}
+                Belum tersedia
+            {% endif %}
+
+        </p>
+
+        <p>
+            <strong>Percobaan kode salah:</strong>
+            {{ d.jumlah_salah or 0 }} dari 5
+        </p>
+
+        {% if d.status_tiket == 'aktif' %}
+
+        <details class="admin-verification">
+
+            <summary>
+                <strong>Verifikasi Penerimaan Barang</strong>
+            </summary>
+
+            <form
+                method="post"
+                action="{{ url_for('admin_verify_deposit') }}"
+                autocomplete="off"
+            >
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <input
+                    type="hidden"
+                    name="nomor_tiket"
+                    value="{{ d.nomor_tiket }}"
+                >
+
+                <p>
+                    Pastikan barang yang diserahkan sesuai
+                    dengan laporan penemuan.
+                </p>
+
+                <label for="metode-{{ d.id_found }}">
+                    Metode verifikasi
+                </label>
+
+                <select
+                    id="metode-{{ d.id_found }}"
+                    name="metode"
+                    required
+                >
+                    <option value="otp">
+                        Kode OTP
+                    </option>
+
+                    <option value="qr">
+                        Token QR
+                    </option>
+                </select>
+
+                <label for="kode-{{ d.id_found }}">
+                    Kode verifikasi
+                </label>
+
+                <input
+                    id="kode-{{ d.id_found }}"
+                    type="password"
+                    name="kode"
+                    placeholder="Masukkan OTP atau token QR"
+                    autocomplete="off"
+                    maxlength="128"
+                    required
+                >
+
+                <label for="lokasi-{{ d.id_found }}">
+                    Lokasi penyimpanan
+                </label>
+
+                <input
+                    id="lokasi-{{ d.id_found }}"
+                    type="text"
+                    name="lokasi_simpan"
+                    placeholder="Contoh: Lemari A, Rak 02"
+                    maxlength="100"
+                    required
+                >
+
+                <div style="margin:16px 0;">
+
+                    <label style="display:flex;
+                                  align-items:flex-start;
+                                  gap:10px;">
+
+                        <input
+                            type="checkbox"
+                            name="konfirmasi_fisik"
+                            value="1"
+                            style="width:auto;"
+                            required
+                        >
+
+                        <span>
+                            Saya memastikan barang telah
+                            diterima secara fisik dan sesuai
+                            dengan laporan penemuan.
+                        </span>
+
+                    </label>
+
+                </div>
+
+                <button type="submit" class="btn">
+                    Konfirmasi Penerimaan
+                </button>
+
+            </form>
+
+        </details>
+
+        {% else %}
+
+        <p class="alert warning">
+            Tiket tidak aktif atau belum tersedia.
+            Verifikasi penerimaan belum dapat dilakukan.
+        </p>
+
+        {% endif %}
+
+    </article>
+
+    {% else %}
+
+    <article class="panel">
+        <h3>Tidak ada barang menunggu penyerahan</h3>
+        <p>
+            Laporan penemuan baru akan muncul
+            pada halaman ini.
+        </p>
+    </article>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}
