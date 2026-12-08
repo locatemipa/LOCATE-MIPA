@@ -7,3 +7,5 @@ qrcode[pil]==8.2
 gunicorn==23.0.0
 Flask-WTF==1.2.2
 WTForms==3.3.2
+google-auth==2.63.3
+requests==2.34.2
